@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Choose Batch</title>
+    <style>
+      :root {
+        font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+        color: #101828;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(circle at top, #eef2ff, #f8fafc 55%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+      }
+      .card {
+        background: #fff;
+        border-radius: 1.25rem;
+        box-shadow: 0 30px 80px rgba(15, 23, 42, 0.2);
+        padding: 2.5rem;
+        width: min(640px, 100%);
+      }
+      h1 {
+        margin: 0 0 0.5rem;
+        font-size: 1.75rem;
+      }
+      p {
+        margin: 0 0 1.5rem;
+        color: #475467;
+      }
+      label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+      }
+      select,
+      input[type="text"] {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1px solid #d0d5dd;
+        border-radius: 0.75rem;
+        font-size: 1rem;
+        margin-bottom: 1rem;
+      }
+      .actions {
+        display: flex;
+        gap: 0.75rem;
+      }
+      button {
+        border: none;
+        border-radius: 0.75rem;
+        background: #4f46e5;
+        color: #fff;
+        font-size: 1rem;
+        padding: 0.75rem 1.5rem;
+        cursor: pointer;
+      }
+      .divider {
+        margin: 2rem 0 1.25rem;
+        border-top: 1px solid #e4e7ec;
+      }
+      .error {
+        color: #b42318;
+        margin-bottom: 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Select a batch</h1>
+      <p>Pick an existing batch or create a new one before heading to the station.</p>
+
+      {% if error %}
+      <div class="error">{{ error }}</div>
+      {% endif %}
+
+      <form method="post">
+        {{ csrf_input }}
+        <label for="batch_id">Existing batches</label>
+        <select id="batch_id" name="batch_id" required>
+          {% for batch_id in batch_ids %}
+          <option value="{{ batch_id }}">{{ batch_id }}</option>
+          {% endfor %}
+        </select>
+        <div class="actions">
+          <button type="submit" name="action" value="select">Continue</button>
+        </div>
+      </form>
+
+      <div class="divider"></div>
+
+      <form method="post">
+        {{ csrf_input }}
+        <label for="new_batch_id">Add a new batch</label>
+        <input id="new_batch_id" name="new_batch_id" type="text" placeholder="batch-002" />
+        <button type="submit" name="action" value="add">Create batch</button>
+      </form>
+    </div>
+  </body>
+</html>

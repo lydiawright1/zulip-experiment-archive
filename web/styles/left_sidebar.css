@@ -2257,3 +2257,12 @@ li.topic-list-item {
 #direct-messages-section-header.hidden-by-filters {
     display: none;
 }
+/* Lydia: Hide the "Views" block in the left sidebar */
+#left-sidebar-navigation-area #views-label-container {
+    display: none !important;
+}
+/* Lydia: Hide the entire Views list (Inbox, Recent, etc.) */
+#left-sidebar-navigation-list-condensed,
+#left-sidebar-navigation-list {
+    display: none !important;
+}

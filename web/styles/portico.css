@@ -1,0 +1,4 @@
+/* Lydia: Hide the "Views" block in the left sidebar */
+#views-label-container {
+    display: none !important;
+}

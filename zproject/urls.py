@@ -287,6 +287,25 @@ INTEGRATION_CATEGORY_REDIRECT_PATHS = [
     for redirect in get_integration_category_redirects()
 ]
 
+from zerver.views.experiment import (
+    experiment_ai_message,
+    experiment_ai_norm_mockups,
+    experiment_dashboard,
+    experiment_dashboard_by_slug,
+    experiment_exit,
+    experiment_batch_select,
+    experiment_scratchpad,
+    experiment_survey_complete,
+    experiment_submission,
+    experiment_station,
+    experiment_team_history,
+    experiment_team_typing,
+    experiment_team_message,
+    experiment_team_reaction,
+    experiment_workspace_switch,
+)
+
+
 # NB: There are several other pieces of code which route requests by URL:
 #
 #   - runtornado.py has its own URL list for Tornado views.  See the
@@ -607,7 +626,7 @@ v1_api_and_json_patterns = [
 # If you're adding a new page to the website (as opposed to a new
 # endpoint for use by code), you should add it here.
 i18n_urls = [
-    path("", home, name="home"),
+    path("", experiment_batch_select, name="home"),
     # We have a desktop-specific landing page in case we change our /
     # to not log in in the future. We don't want to require a new
     # desktop app build for everyone in that case
@@ -993,6 +1012,33 @@ urls += [
 
 # Healthcheck URL
 urls += [path("health", health)]
+
+urls += [
+    path("experiment/", experiment_dashboard, name="experiment_dashboard"),
+    path("experiment/mockups/ai-norm/", experiment_ai_norm_mockups, name="experiment_ai_norm_mockups"),
+    path("experiment/scratchpad/", experiment_scratchpad, name="experiment_scratchpad"),
+    path("experiment/batch/", experiment_batch_select, name="experiment_batch_select"),
+    path("experiment/station/", experiment_station, name="experiment_station"),
+    path("experiment/exit/", experiment_exit, name="experiment_exit"),
+    path("experiment/ai/", experiment_ai_message, name="experiment_ai_message"),
+    path("experiment/submission/", experiment_submission, name="experiment_submission"),
+    path("experiment/team-history/", experiment_team_history, name="experiment_team_history"),
+    path("experiment/team-typing/", experiment_team_typing, name="experiment_team_typing"),
+    path("experiment/team-message/", experiment_team_message, name="experiment_team_message"),
+    path("experiment/team-reaction/", experiment_team_reaction, name="experiment_team_reaction"),
+    path("experiment/survey-complete/", experiment_survey_complete, name="experiment_survey_complete"),
+    path("experiment/workspace-switch/", experiment_workspace_switch, name="experiment_workspace_switch"),
+]
+
+urls += [
+    path("<slug:batch_id>/selection/", experiment_station, name="experiment_station_batch"),
+    path(
+        "<slug:batch_id>/<slug:participant_slug>/",
+        experiment_dashboard_by_slug,
+        name="experiment_dashboard_batch",
+    ),
+]
+
 
 # The sequence is important; if i18n URLs don't come first then
 # reverse URL mapping points to i18n URLs which causes the frontend

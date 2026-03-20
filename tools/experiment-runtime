@@ -1,0 +1,189 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+
+usage() {
+    cat <<'EOF'
+Usage:
+  tools/experiment-runtime status
+  tools/experiment-runtime start-dev
+  tools/experiment-runtime start-demo
+  tools/experiment-runtime stop-dev
+  tools/experiment-runtime demo-up
+  tools/experiment-runtime demo-down
+  tools/experiment-runtime demo-status
+  tools/experiment-runtime demo-restart
+  tools/experiment-runtime demo-logs
+  tools/experiment-runtime health
+  tools/experiment-runtime prod-restart
+
+What this does:
+  status        Show whether run-dev is running and which key ports are listening.
+  start-dev     Start development mode (run-dev behind HTTPS proxy).
+  start-demo    Start a lower-overhead run-dev mode for participant demos.
+  stop-dev      Stop development mode processes.
+  demo-up       Start supervised demo mode with auto-restart.
+  demo-down     Stop supervised demo mode.
+  demo-status   Show supervised demo mode status.
+  demo-restart  Restart supervised demo mode.
+  demo-logs     Tail supervised demo logs.
+  health        Run quick PASS/FAIL checks for demo readiness.
+  prod-restart  Restart production services (requires sudo).
+EOF
+}
+
+DEMO_SESSION="zulip-demo"
+DEMO_LOG_FILE="$ROOT_DIR/var/log/experiment-demo.log"
+DEMO_LOOP_CMD="cd \"$ROOT_DIR\" && source .venv/bin/activate && while true; do ./tools/run-dev --interface=127.0.0.1 --behind-https-proxy --streamlined --no-clear-memcached; code=\$?; echo \"[\$(date -Is)] run-dev exited with code \$code; restarting in 2s\"; sleep 2; done"
+
+show_status() {
+    echo "=== run-dev processes ==="
+    if pgrep -af "tools/run-dev|run-dev" >/dev/null; then
+        pgrep -af "tools/run-dev|run-dev"
+    else
+        echo "No run-dev process found."
+    fi
+    echo
+    echo "=== listening ports ==="
+    ss -ltn 2>/dev/null | rg "(:80 |:443 |:9991 |:9992 |:9993 |:5432 )" || true
+    echo
+    echo "Interpretation:"
+    echo "- Dev mode active when run-dev exists and 9991/9992/9993 are listening."
+    echo "- Public URL (mtmexp.duckdns.org) should point to production when run-dev is stopped."
+}
+
+start_dev() {
+    cd "$ROOT_DIR"
+    echo "Starting dev mode..."
+    exec ./tools/run-dev --interface=127.0.0.1 --behind-https-proxy
+}
+
+start_demo() {
+    cd "$ROOT_DIR"
+    echo "Starting demo mode (streamlined dev server)..."
+    ./tools/stop-run-dev || true
+    pkill -f "tools/run-dev|run-dev" || true
+    exec ./tools/run-dev --interface=127.0.0.1 --behind-https-proxy --streamlined --no-clear-memcached
+}
+
+stop_dev() {
+    cd "$ROOT_DIR"
+    echo "Stopping dev mode..."
+    ./tools/stop-run-dev || true
+    pkill -f "tools/run-dev|run-dev" || true
+    echo "Dev mode stopped."
+}
+
+prod_restart() {
+    cd "$ROOT_DIR"
+    echo "Restarting production services..."
+    echo "You may be prompted for sudo password."
+    sudo ./scripts/restart-server
+    echo "Production services restarted."
+}
+
+demo_up() {
+    cd "$ROOT_DIR"
+    mkdir -p "$ROOT_DIR/var/log"
+    if tmux has-session -t "$DEMO_SESSION" 2>/dev/null; then
+        echo "Demo session '$DEMO_SESSION' is already running."
+        demo_status
+        return 0
+    fi
+
+    echo "Starting supervised demo mode in tmux session '$DEMO_SESSION'..."
+    tmux new-session -d -s "$DEMO_SESSION" "$DEMO_LOOP_CMD"
+    sleep 2
+    demo_status
+}
+
+demo_down() {
+    cd "$ROOT_DIR"
+    echo "Stopping supervised demo mode..."
+    if tmux has-session -t "$DEMO_SESSION" 2>/dev/null; then
+        tmux kill-session -t "$DEMO_SESSION" || true
+    fi
+    ./tools/stop-run-dev >/dev/null 2>&1 || true
+    pkill -f "[r]un-dev" >/dev/null 2>&1 || true
+    echo "Supervised demo mode stopped."
+}
+
+demo_status() {
+    cd "$ROOT_DIR"
+    echo "=== Demo Supervisor (tmux) ==="
+    if tmux has-session -t "$DEMO_SESSION" 2>/dev/null; then
+        echo "running: session '$DEMO_SESSION'"
+        tmux list-panes -t "$DEMO_SESSION" -F "pane_pid=#{pane_pid} pane_active=#{pane_active}" | sed -n '1,2p'
+    else
+        echo "not running"
+    fi
+
+    if tmux has-session -t "$DEMO_SESSION" 2>/dev/null; then
+        tmux capture-pane -pt "$DEMO_SESSION" -S -40 >>"$DEMO_LOG_FILE" 2>/dev/null || true
+    fi
+
+    echo
+    echo "=== run-dev ==="
+    if pgrep -af "[r]un-dev" >/dev/null; then
+        pgrep -af "[r]un-dev"
+    else
+        echo "No run-dev process found."
+    fi
+
+    echo
+    echo "=== Ports ==="
+    if ss -ltn 2>/dev/null | rg "(:9991 |:9992 |:9993 )" >/dev/null; then
+        ss -ltn 2>/dev/null | rg "(:9991 |:9992 |:9993 )"
+    else
+        echo "Dev ports not listening yet (startup may still be in progress)."
+    fi
+
+    echo
+    echo "=== Recent log ==="
+    if [[ -f "$DEMO_LOG_FILE" ]]; then
+        tail -n 25 "$DEMO_LOG_FILE"
+    else
+        echo "No log file yet."
+    fi
+}
+
+demo_restart() {
+    demo_down
+    demo_up
+}
+
+demo_logs() {
+    cd "$ROOT_DIR"
+    if [[ -f "$DEMO_LOG_FILE" ]]; then
+        tail -n 120 "$DEMO_LOG_FILE"
+        if tmux has-session -t "$DEMO_SESSION" 2>/dev/null; then
+            echo
+            echo "=== Live pane tail ==="
+            tmux capture-pane -pt "$DEMO_SESSION" -S -80 2>/dev/null | tail -n 80
+        fi
+    else
+        echo "No log file found at $DEMO_LOG_FILE"
+    fi
+}
+
+health() {
+    cd "$ROOT_DIR"
+    ./tools/experiment-healthcheck
+}
+
+cmd="${1:-}"
+case "$cmd" in
+    status) show_status ;;
+    start-dev) start_dev ;;
+    start-demo) start_demo ;;
+    stop-dev) stop_dev ;;
+    demo-up) demo_up ;;
+    demo-down) demo_down ;;
+    demo-status) demo_status ;;
+    demo-restart) demo_restart ;;
+    demo-logs) demo_logs ;;
+    health) health ;;
+    prod-restart) prod_restart ;;
+    *) usage; exit 1 ;;
+esac

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Pre-Task Survey</title>
+    <style>
+      :root {
+        font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+        color: #101828;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(circle at top, #eef2ff, #f8fafc 55%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+      }
+      .card {
+        background: #fff;
+        border-radius: 1rem;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+        width: min(1100px, 100%);
+        padding: 1.25rem;
+      }
+      h1 {
+        margin: 0 0 0.35rem;
+        font-size: 1.5rem;
+      }
+      p {
+        margin: 0 0 0.65rem;
+        color: #475467;
+      }
+      .survey-frame {
+        width: 100%;
+        height: min(68vh, 760px);
+        border: 1px solid #d0d5dd;
+        border-radius: 0.8rem;
+        background: #fff;
+      }
+      .actions {
+        margin-top: 0.85rem;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 0.65rem;
+      }
+      .secondary-link {
+        color: #4f46e5;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+      .primary {
+        border: none;
+        background: #111827;
+        color: #fff;
+        border-radius: 999px;
+        padding: 0.5rem 1rem;
+        font-size: 0.92rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .primary:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .status {
+        margin-right: auto;
+        font-size: 0.9rem;
+        color: #475467;
+      }
+      .status.ready {
+        color: #166534;
+        font-weight: 600;
+      }
+      .redirect-note {
+        margin-top: 0.65rem;
+        font-size: 0.85rem;
+        color: #475467;
+      }
+      .redirect-note code {
+        background: #f2f4f7;
+        border: 1px solid #e4e7ec;
+        border-radius: 6px;
+        padding: 0.1rem 0.35rem;
+        font-family: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+        font-size: 0.8rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Complete the pre-task survey</h1>
+      <p>
+        Batch <strong>{{ batch_id }}</strong>, participant <strong>{{ participant_name }}</strong>.
+        Finish this survey, then click <strong>Continue to experiment</strong>.
+      </p>
+      <iframe
+        class="survey-frame"
+        src="{{ survey_url }}"
+        title="Qualtrics pre-task survey"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+      ></iframe>
+      <div class="redirect-note">
+        Qualtrics end-of-survey redirect should point to:
+        <code>{{ survey_complete_url }}</code>
+      </div>
+      <div class="actions">
+        <div class="status" id="survey-status">Complete the survey first to continue.</div>
+        <a class="secondary-link" href="{{ survey_url }}" target="_blank" rel="noopener noreferrer">
+          Open survey in new tab
+        </a>
+        <form method="post" action="{{ continue_url }}" style="margin:0;" id="continue-form">
+          {{ csrf_input }}
+          <input type="hidden" name="action" value="complete_survey" />
+          <button class="primary" type="submit" id="continue-button" disabled>Continue to experiment</button>
+        </form>
+      </div>
+    </div>
+    <script>
+      const continueButton = document.getElementById("continue-button");
+      const continueForm = document.getElementById("continue-form");
+      const surveyStatus = document.getElementById("survey-status");
+
+      window.addEventListener("message", (event) => {
+        if (event.origin !== window.location.origin) {
+          return;
+        }
+        if (!event.data || event.data.type !== "experiment_survey_complete") {
+          return;
+        }
+        if (continueButton) {
+          continueButton.disabled = false;
+        }
+        if (surveyStatus) {
+          surveyStatus.textContent = "Survey completion detected. Continuing...";
+          surveyStatus.classList.add("ready");
+        }
+        if (continueForm) {
+          window.setTimeout(() => continueForm.submit(), 300);
+        }
+      });
+    </script>
+  </body>
+</html>

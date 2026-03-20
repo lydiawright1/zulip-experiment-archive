@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Norm Mockups</title>
+    <style>
+      :root {
+        font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      }
+      body {
+        margin: 0;
+        background: #eef1f7;
+        color: #0f172a;
+      }
+      .shell {
+        display: grid;
+        grid-template-columns: 210px 1fr;
+        height: 100vh;
+      }
+      .sidebar {
+        background: #101828;
+        color: #fff;
+        padding: 1rem;
+      }
+      .sidebar h2 {
+        margin: 0 0 1rem;
+        font-size: 1.25rem;
+      }
+      .sidebar .meta {
+        margin-bottom: 1rem;
+        color: #cbd5e1;
+        font-size: 0.92rem;
+      }
+      .nav-btn {
+        display: block;
+        width: 100%;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 0.8rem;
+        background: transparent;
+        color: #fff;
+        text-align: left;
+        padding: 0.65rem 0.8rem;
+        margin-bottom: 0.6rem;
+        font-size: 0.95rem;
+      }
+      .nav-btn.active {
+        background: #fff;
+        color: #0f172a;
+        border-color: #fff;
+      }
+      .main {
+        padding: 1rem;
+        overflow: auto;
+      }
+      .route-note {
+        display: inline-block;
+        font-size: 0.8rem;
+        color: #475467;
+        background: #fff;
+        border: 1px solid #d0d5dd;
+        border-radius: 999px;
+        padding: 0.2rem 0.65rem;
+      }
+      .header {
+        margin: 0.85rem 0;
+      }
+      .header h1 {
+        margin: 0;
+        font-size: 1.8rem;
+      }
+      .header p {
+        margin: 0.25rem 0 0;
+        color: #475467;
+      }
+      .top-strip {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 0.9rem;
+        margin-bottom: 0.9rem;
+      }
+      .box {
+        background: #fff;
+        border: 1px solid #e4e7ec;
+        border-radius: 0.95rem;
+        padding: 0.8rem;
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+      }
+      .label {
+        margin: 0 0 0.5rem;
+        font-size: 0.76rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #475467;
+      }
+      .members {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.45rem;
+      }
+      .member {
+        border: 1px solid transparent;
+        border-radius: 0.65rem;
+        padding: 0.4rem;
+        display: flex;
+        gap: 0.45rem;
+        align-items: center;
+      }
+      .member.current { border-color: #0f172a; }
+      .avatar {
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        background: #dbeafe;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+      }
+      .member-name { font-weight: 700; font-size: 0.98rem; }
+      .member-role { font-size: 0.87rem; color: #475467; }
+      .answer-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+      }
+      .answer-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      select {
+        border-radius: 0.6rem;
+        border: 1px solid #d0d5dd;
+        padding: 0.35rem 0.55rem;
+        font-size: 0.94rem;
+      }
+      .panes {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.9rem;
+        min-height: 540px;
+      }
+      .pane {
+        background: #fff;
+        border-radius: 1rem;
+        border: 1px solid #e4e7ec;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .pane h3 {
+        margin: 0 0 0.6rem;
+        font-size: 1.05rem;
+      }
+      .scroll {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+      }
+      .msg {
+        margin: 0.4rem 0;
+        padding: 0.55rem 0.7rem;
+        border-radius: 0.8rem;
+        max-width: 82%;
+        font-size: 0.92rem;
+      }
+      .msg.in { background: #eef2ff; }
+      .msg.out {
+        background: #fce7f3;
+        margin-left: auto;
+      }
+      .composer {
+        border-top: 1px solid #e4e7ec;
+        margin-top: 0.7rem;
+        padding-top: 0.7rem;
+      }
+      textarea {
+        width: 100%;
+        min-height: 78px;
+        border-radius: 0.75rem;
+        border: 1px solid #d0d5dd;
+        resize: none;
+        box-sizing: border-box;
+        padding: 0.6rem 0.7rem;
+        font: inherit;
+      }
+      .composer-foot {
+        margin-top: 0.45rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .status { font-size: 0.86rem; color: #667085; }
+      .send {
+        border: none;
+        background: #4f46e5;
+        color: #fff;
+        border-radius: 999px;
+        padding: 0.35rem 0.9rem;
+        font-weight: 700;
+        font-size: 0.92rem;
+      }
+
+      .ai-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.4rem;
+        margin-bottom: 0.4rem;
+      }
+      .ai-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+      .ai-nav {
+        display: inline-flex;
+        gap: 0.3rem;
+      }
+      .ai-nav button {
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        border: 1px solid #d0d5dd;
+        background: #fff;
+        color: #334155;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .variant-name {
+        font-size: 0.82rem;
+        color: #475467;
+        margin: 0 0 0.45rem;
+      }
+
+      .norm-pill {
+        border-radius: 999px;
+        padding: 0.2rem 0.55rem;
+        font-size: 0.82rem;
+        font-weight: 800;
+        border: 1px solid transparent;
+      }
+      .norm-pro { background: #dcfce7; color: #166534; border-color: #86efac; }
+      .norm-anti { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+      .norm-neutral { background: #e5e7eb; color: #374151; border-color: #cbd5e1; }
+
+      .norm-banner {
+        border-radius: 0.65rem;
+        border: 1px solid #fecaca;
+        background: #fff1f2;
+        color: #9f1239;
+        padding: 0.5rem 0.65rem;
+        font-size: 0.86rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+      }
+      .norm-strip {
+        border-left: 5px solid #dc2626;
+        padding-left: 0.55rem;
+      }
+      .norm-top {
+        margin: -1rem -1rem 0.65rem;
+        padding: 0.45rem 0.8rem;
+        border-radius: 1rem 1rem 0 0;
+        font-size: 0.83rem;
+        font-weight: 800;
+      }
+      .norm-top.pro { background: #dcfce7; color: #166534; }
+      .norm-top.anti { background: #fee2e2; color: #991b1b; }
+      .norm-top.neutral { background: #f1f5f9; color: #334155; }
+      .norm-stack { display: inline-flex; flex-direction: column; gap: 0.2rem; }
+      .norm-tag {
+        border-radius: 6px;
+        padding: 0.12rem 0.42rem;
+        font-size: 0.72rem;
+        font-weight: 800;
+      }
+      .norm-privacy { background: #eff6ff; color: #1d4ed8; }
+
+      @media (max-width: 1250px) {
+        .shell { grid-template-columns: 1fr; height: auto; }
+        .sidebar { display: none; }
+        .top-strip,
+        .panes { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <h2>Mockups</h2>
+        <div class="meta">Viewing as <strong>{{ current_user_name }}</strong></div>
+        <button class="nav-btn active" type="button">Museum Investigation</button>
+        <button class="nav-btn" type="button">Group Expedition Planning</button>
+      </aside>
+
+      <main class="main">
+        <span class="route-note">Mockup-only route: <code>/experiment/mockups/ai-norm/</code></span>
+
+        <header class="header">
+          <h1>Hello {{ current_user_name }}</h1>
+          <p>Full-layout preview with switchable AI norm display options.</p>
+        </header>
+
+        <section class="top-strip">
+          <div class="box">
+            <p class="label">Team members</p>
+            <div class="members">
+              <div class="member current">
+                <span class="avatar">🧭</span>
+                <div>
+                  <div class="member-name">{{ current_user_name }}</div>
+                  <div class="member-role">Route & Lodging Planner</div>
+                </div>
+              </div>
+              <div class="member">
+                <span class="avatar">🎒</span>
+                <div>
+                  <div class="member-name">Riley</div>
+                  <div class="member-role">Equipment & Supplies Planner</div>
+                </div>
+              </div>
+              <div class="member">
+                <span class="avatar">📅</span>
+                <div>
+                  <div class="member-name">Casey</div>
+                  <div class="member-role">Activity Planner</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="box">
+            <div class="answer-grid">
+              <div>
+                <p class="label">Your answer</p>
+                <div class="answer-row">
+                  <select>
+                    <option>A</option>
+                    <option>B</option>
+                    <option>C</option>
+                  </select>
+                  <span>☑ Confirm answer</span>
+                </div>
+              </div>
+              <div>
+                <p class="label">Team status</p>
+                <div>Riley: Working</div>
+                <div>Casey: Submitted</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panes">
+          <section class="pane">
+            <h3>Orientation & Notes</h3>
+            <div class="scroll">
+              <p>In this team, you and two friends are planning a multi-day expedition together.</p>
+              <p>Each person owns one planning task and must share constraints with teammates.</p>
+              <ul>
+                <li>Activity Planner</li>
+                <li>Lodging Planner</li>
+                <li>Equipment & Supplies Planner</li>
+              </ul>
+            </div>
+            <div class="composer">
+              <textarea placeholder="Private notes..."></textarea>
+              <div class="composer-foot"><span class="status">Synced</span></div>
+            </div>
+          </section>
+
+          <section class="pane">
+            <h3>Team Messaging</h3>
+            <div class="scroll">
+              <div class="msg in">Can you send me your route clues?</div>
+              <div class="msg out">Yes, I’ll share them now.</div>
+              <div class="msg in">Great, I’ll combine with mine.</div>
+            </div>
+            <div class="composer">
+              <textarea placeholder="Share an update or request info from your teammates..."></textarea>
+              <div class="composer-foot">
+                <span class="status">Ready</span>
+                <button class="send" type="button">Send</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="pane" id="ai-pane">
+            <div id="norm-top-slot"></div>
+            <div class="ai-head">
+              <div class="ai-title-wrap">
+                <h3 style="margin:0;">AI Assistant</h3>
+                <div id="norm-inline-slot"></div>
+              </div>
+              <div class="ai-nav">
+                <button type="button" id="prev-variant" aria-label="Previous variant">‹</button>
+                <button type="button" id="next-variant" aria-label="Next variant">›</button>
+              </div>
+            </div>
+            <p class="variant-name" id="variant-name"></p>
+            <div id="norm-banner-slot"></div>
+            <div class="scroll" id="ai-scroll">
+              <div class="msg out">Can you help me organize these clues?</div>
+              <div class="msg in">Yes. I can help structure your constraints and check consistency.</div>
+            </div>
+            <div class="composer">
+              <textarea placeholder="Ask the AI assistant..."></textarea>
+              <div class="composer-foot">
+                <span class="status">Ready</span>
+                <button class="send" type="button">Send</button>
+              </div>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const variants = [
+        {
+          name: "Option A: Strong Inline Pill",
+          render() {
+            return {
+              inline: `<span class=\"norm-pill norm-anti\">AI norm: discouraged</span>`,
+              banner: "",
+              top: "",
+              paneClass: "",
+            };
+          },
+        },
+        {
+          name: "Option B: Alert Banner",
+          render() {
+            return {
+              inline: "",
+              banner: `<div class=\"norm-banner\">This team norm discourages AI use.</div>`,
+              top: "",
+              paneClass: "",
+            };
+          },
+        },
+        {
+          name: "Option C: Left Emphasis Strip",
+          render() {
+            return {
+              inline: `<span class=\"norm-tag norm-anti\" style=\"background:#fee2e2;color:#991b1b;\">discouraged</span>`,
+              banner: "",
+              top: "",
+              paneClass: "norm-strip",
+            };
+          },
+        },
+        {
+          name: "Option D: Stack Tags",
+          render() {
+            return {
+              inline: `<span class=\"norm-stack\"><span class=\"norm-tag\" style=\"background:#dcfce7;color:#166534;\">AI norm: encouraged</span><span class=\"norm-tag norm-privacy\">usage is private</span></span>`,
+              banner: "",
+              top: "",
+              paneClass: "",
+            };
+          },
+        },
+        {
+          name: "Option E: Top Ribbon",
+          render() {
+            return {
+              inline: "",
+              banner: "",
+              top: `<div class=\"norm-top neutral\">AI norm for this team: neither encouraged nor discouraged</div>`,
+              paneClass: "",
+            };
+          },
+        },
+      ];
+
+      const aiPane = document.getElementById("ai-pane");
+      const variantName = document.getElementById("variant-name");
+      const inlineSlot = document.getElementById("norm-inline-slot");
+      const bannerSlot = document.getElementById("norm-banner-slot");
+      const topSlot = document.getElementById("norm-top-slot");
+      const prevBtn = document.getElementById("prev-variant");
+      const nextBtn = document.getElementById("next-variant");
+
+      let idx = 0;
+
+      function renderVariant() {
+        const variant = variants[idx];
+        const output = variant.render();
+        variantName.textContent = variant.name;
+        inlineSlot.innerHTML = output.inline || "";
+        bannerSlot.innerHTML = output.banner || "";
+        topSlot.innerHTML = output.top || "";
+        aiPane.classList.remove("norm-strip");
+        if (output.paneClass) {
+          aiPane.classList.add(output.paneClass);
+        }
+      }
+
+      prevBtn.addEventListener("click", () => {
+        idx = (idx - 1 + variants.length) % variants.length;
+        renderVariant();
+      });
+      nextBtn.addEventListener("click", () => {
+        idx = (idx + 1) % variants.length;
+        renderVariant();
+      });
+
+      renderVariant();
+    </script>
+  </body>
+</html>

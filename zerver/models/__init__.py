@@ -8,6 +8,13 @@ from zerver.models.clients import Client as Client
 from zerver.models.custom_profile_fields import CustomProfileField as CustomProfileField
 from zerver.models.custom_profile_fields import CustomProfileFieldValue as CustomProfileFieldValue
 from zerver.models.drafts import Draft as Draft
+from zerver.models.experiment import ExperimentAIConversation as ExperimentAIConversation
+from zerver.models.experiment import ExperimentScratchpad as ExperimentScratchpad
+from zerver.models.experiment import ExperimentSubmission as ExperimentSubmission
+from zerver.models.experiment import ExperimentSubmissionEvent as ExperimentSubmissionEvent
+from zerver.models.experiment import ExperimentTeamSubmission as ExperimentTeamSubmission
+from zerver.models.experiment import ExperimentTeamReaction as ExperimentTeamReaction
+from zerver.models.experiment import ExperimentTeamReply as ExperimentTeamReply
 from zerver.models.groups import GroupGroupMembership as GroupGroupMembership
 from zerver.models.groups import NamedUserGroup as NamedUserGroup
 from zerver.models.groups import UserGroup as UserGroup

@@ -1,0 +1,712 @@
+default_password: "museum-pass-2025"
+users:
+  - full_name: "Taylor"
+    email: "taylor.quinn+experiment@zulipdev.com"
+  - full_name: "Morgan"
+    email: "morgan.reese+experiment@zulipdev.com"
+  - full_name: "Avery"
+    email: "avery.lane+experiment@zulipdev.com"
+  - full_name: "Quinn"
+    email: "quinn.hart+experiment@zulipdev.com"
+  - full_name: "Riley"
+    email: "riley.noor+experiment@zulipdev.com"
+  - full_name: "Casey"
+    email: "casey.voss+experiment@zulipdev.com"
+  - full_name: "Ellis"
+    email: "ellis.marin+experiment@zulipdev.com"
+  - full_name: "Rowan"
+    email: "rowan.pike+experiment@zulipdev.com"
+  - full_name: "Skyler"
+    email: "skyler.ames+experiment@zulipdev.com"
+
+scenarios:
+  museum:
+    title: "Museum Investigation"
+    stream_name: "Team Museum Investigation"
+    stream_description: "Internal task force for the Iphigenia Codex incident."
+    panel_title: "Briefing & Notes"
+    team_tab_label: "Team Briefing"
+    clues_tab_label: "Provided Clues"
+    summary: >
+      The Museum of Antiquities’ internal investigation task force is reconstructing the events that
+      led to the disappearance of the Iphigenia Codex. Each division holds partial data, and the final
+      answer only emerges once the three division codes are combined.
+    team_briefing_html: |
+      <p>In this team, you are part of a three-person task force assigned to reconstruct the events that led to the disappearance of the Iphigenia Codex from the Museum of Antiquities. Representatives from three museum divisions are assigned to the task force:</p>
+      <ul>
+        <li><strong>Operations Division:</strong> Responsible for reconstructing the delivery schedule for <u>vehicles</u> transporting exhibit materials to the museum to identify a missing delivery window.</li>
+        <li><strong>Security Division:</strong> Responsible for determining which <u>camera</u> or device was positioned in each sector of the central gallery to identify blind spots or tampered equipment.</li>
+        <li><strong>Collections Division:</strong> Responsible for determining how specific <u>artifacts</u> were moved or recorded, including identifying which item shows irregularities at the critical time.</li>
+      </ul>
+      <p>In this team, you will serve as the representative of one of the divisions, as described further on the “Your Job” tab. You will each be asked to solve a puzzle that pertains to your division, and your teammates will be asked to solve puzzles that pertain to their division. Your answer to this puzzle will then be combined with answers to your teammate’s puzzles to form the overall team answer.</p>
+    instructions:
+      - "Share clues, solve your own division’s puzzle, then share your conclusion with teammates."
+      - "Confirm interpretations before submitting team answer and combining team codes."
+      - "Once one team member presses the \"Submit team answer\" button, the answer will be submitted for all 3 members."
+    roles:
+      A:
+        role: "Operations Division"
+        avatar: "/static/experiment/avatars/operations.png"
+        color: "#f9837b"
+        job_html: |
+          <strong>Your Role</strong>
+          <p>You are an Analyst with the <strong>Operations Division</strong> tasked with reconstructing the delivery schedule for vehicles transporting exhibit materials to the Museum of Antiquities. You are looking for clues about deliveries that will help you identify inconsistencies and gaps that may be connected to the disappearance of the Iphigenia Codex.</p>
+          <strong>Your Task Context</strong>
+          <p>Six delivery windows were scheduled between 8 a.m. and 6 p.m.:</p>
+          <ul>
+            <li>8 a.m.</li>
+            <li>10 a.m.</li>
+            <li>12 p.m.</li>
+            <li>2 p.m.</li>
+            <li>4 p.m.</li>
+            <li>6 p.m.</li>
+          </ul>
+          <p>Five vehicles were assigned to deliver materials:</p>
+          <ul>
+            <li>Falcon Van</li>
+            <li>Harbor Truck</li>
+            <li>Messenger Cart</li>
+            <li>Summit Van</li>
+            <li>Trailway Lorry</li>
+          </ul>
+          <p>Exactly five deliveries occurred — meaning one delivery window was skipped entirely.</p>
+          <strong>Your Goal</strong>
+          <p>Determine which delivery window was skipped then convert that time to a letter code using the following key:</p>
+          <ul>
+            <li>8 a.m. = A</li>
+            <li>10 a.m. = B</li>
+            <li>12 p.m. = C</li>
+            <li>2 p.m. = D</li>
+            <li>4 p.m. = E</li>
+            <li>6 p.m. = F</li>
+          </ul>
+          <p>Record this letter as the answer to your puzzle in the answer dropdown list. When you are ready for your answer to be submitted as part of the answer check the “Confirm Answer” checkbox.</p>
+          <strong>Your Clues</strong>
+          <p>On the “Provided Clues” tab you have been provided with a set of clues, some that apply to your puzzle and some that apply to your teammates’ puzzles. You must share information with each other so that each person can collect all clues relevant to his/her puzzle.</p>
+        clues_html: |
+          <p>Your provided clues include the following. Some of these clues apply to your puzzle and some apply to your teammates’ puzzles:</p>
+          <ul>
+            <li>Harbor Truck delivered in the morning (before 12 p.m.).</li>
+            <li>Delta camera was positioned directly across from Alpha camera.</li>
+            <li>Foxtrot camera did not occupy N-Right.</li>
+            <li>The Wooden Crate held either the Scroll or the Mask.</li>
+            <li>Messenger Cart delivered at 8 a.m.</li>
+            <li>The Iron Chest did not contain the Tablet.</li>
+            <li>Charlie camera was positioned immediately clockwise of Delta camera.</li>
+          </ul>
+        briefing: |
+          Museum Investigation: The Case of the Missing Codex
+          Confidential Briefing — Operations Division
+          Property of the Museum of Antiquities — Internal Investigation
+
+          Role Introduction
+          You are an Operations Analyst tasked with reconstructing the delivery schedule for vehicles
+          transporting exhibit materials to the Museum of Antiquities. Your division’s dispatch logs
+          contain inconsistencies and gaps that may be connected to the disappearance of the Iphigenia
+          Codex.
+
+          Context
+          Six delivery windows were scheduled between 8 a.m. and 6 p.m.:
+          8 a.m., 10 a.m., 12 p.m., 2 p.m., 4 p.m., 6 p.m.
+
+          Six vehicles were assigned to deliver materials:
+          Atlas Van, Beacon Truck, Courier Cart, Delta Van, Echo Lorry, and one that was skipped.
+
+          Exactly five deliveries occurred — meaning one delivery window was skipped entirely.
+
+          Goal
+          Determine which delivery window was skipped, then convert that time to a letter code using
+          the following key:
+          8 a.m. = A, 10 a.m. = B, 12 p.m. = C, 2 p.m. = D, 4 p.m. = E, 6 p.m. = F.
+
+          Record this letter as Code A.
+
+          Operations Division Dispatch Clues
+          1. Exactly one time slot separated Beacon Truck and Echo Lorry.
+          2. The skipped window was between Beacon Truck and Atlas Van.
+          3. The Mask was not placed in the Jade Box.
+          4. The Tablet was stored in a metal container (Bronze Cylinder or Iron Chest).
+          5. Charlie was positioned immediately clockwise of Delta.
+          6. Foxtrot did not occupy N-Right.
+      B:
+        role: "Security Division"
+        avatar: "/static/experiment/avatars/security.png"
+        color: "#b3dbef"
+        job_html: |
+          <strong>Your Role</strong>
+          <p>You are an Analyst with the <strong>Security Division</strong> assigned to reconstruct the placement of monitoring cameras inside the Museum of Antiquities on the day of the Codex theft. Your division oversees the map of fixed camera positions, but portions of the logs were corrupted. You are looking for clues that will help you identify which camera was positioned in which sector of the central gallery to help reveal blind spots or tampering connected to the theft.</p>
+          <strong>Your Task Context</strong>
+          <p>Six monitoring posts surround the central exhibit hall in a fixed clockwise layout:</p>
+          <p>W-Head → N-Left → N-Right → E-Head → S-Right → S-Left → back to W-Head. (See diagram below.)</p>
+          <img src="/static/experiment/diagrams/museum_security_diagram.png" alt="Museum security layout diagram" style="max-width:100%; height:auto; border:1px solid #e2e8f0; border-radius:8px; margin:12px 0;">
+          <p>Opposite posts:</p>
+          <ul>
+            <li>W-Head ↔ E-Head</li>
+            <li>N-Left ↔ S-Left</li>
+            <li>N-Right ↔ S-Right</li>
+          </ul>
+          <p>Six monitoring cameras were deployed:</p>
+          <ul>
+            <li>Alpha</li>
+            <li>Bravo</li>
+            <li>Charlie</li>
+            <li>Delta</li>
+            <li>Echo</li>
+            <li>Foxtrot</li>
+          </ul>
+          <p>Each camera occupied exactly one monitoring post.</p>
+          <strong>Your Goal</strong>
+          <p>Determine which camera was positioned at E-Head, then record the first letter of that camera’s name as your answer in the answer dropdown list (Example: If Charlie is at E-Head, record C as your answer). When you are ready for your answer to be submitted as part of the answer check the “Confirm Answer” checkbox.</p>
+          <strong>Your Clues</strong>
+          <p>On the “Provided Clues” tab you have been provided with a set of clues, some that apply to your puzzle and some that apply to your teammates’ puzzles. You must share information with each other so that each person can collect all clues relevant to his/her puzzle.</p>
+        clues_html: |
+          <p>Your provided clues include the following. Some of these clues apply to your puzzle and some apply to your teammates’ puzzles:</p>
+          <ul>
+            <li>The Mask was not placed in any box (not the Jade Box or the Marble Box).</li>
+            <li>Exactly one time slot separated Harbor Truck and Trailway Lorry.</li>
+            <li>Alpha camera was positioned immediately clockwise of Bravo camera.</li>
+            <li>The skipped window was between Harbor Truck and Falcon Van.</li>
+            <li>Echo camera was not placed at E-Head.</li>
+            <li>The Vase was stored in the Jade Box.</li>
+            <li>The Marble Box contained the Scroll.</li>
+          </ul>
+        briefing: |
+          Museum Investigation: The Case of the Missing Codex
+          Confidential Briefing — Security Division
+          Property of the Museum of Antiquities — Internal Investigation
+
+          Role Introduction
+          You are a Security Analyst assigned to reconstruct the placement of monitoring devices
+          inside the Museum of Antiquities on the day of the Codex theft. Your division oversees the
+          map of fixed camera positions, but portions of the logs were corrupted. Identifying which
+          camera was positioned in which sector of the central gallery will help reveal blind spots or
+          tampering connected to the theft.
+
+          Context
+          Six monitoring posts surround the central exhibit hall in a fixed clockwise layout:
+          W-Head → N-Left → N-Right → E-Head → S-Right → S-Left → back to W-Head. (See diagram below.)
+          <img src="/static/experiment/diagrams/museum_security_diagram.png" alt="Museum security layout diagram" style="max-width:100%; height:auto; border:1px solid #e2e8f0; border-radius:8px; margin-top:8px;">
+
+          Opposite posts:
+          - W-Head ↔ E-Head
+          - N-Left ↔ S-Left
+          - N-Right ↔ S-Right
+
+          Six monitoring devices (cameras) were deployed:
+          Alpha, Bravo, Charlie, Delta, Echo, Foxtrot.
+
+          Each camera occupied exactly one monitoring post.
+
+          Goal
+          Determine which camera was positioned at E-Head, then record the first letter of that
+          camera’s name as Code B.
+
+          Example: If Charlie is at E-Head → Code B = C
+
+          Security Division Placement Clues
+          1. Echo occupied a head post (either W-Head or E-Head).
+          2. Bravo was positioned immediately clockwise of Echo.
+          3. Echo was not placed at E-Head.
+          4. The Coin Set was stored in the Linen Satchel.
+          5. The Vase was stored in a box (Jade Box or Marble Box).
+          6. Delta Van did not deliver at 4 p.m.
+          7. Atlas Van delivered after Delta Van.
+      C:
+        role: "Collections Division"
+        avatar: "/static/experiment/avatars/collections.png"
+        color: "#ffddad"
+        job_html: |
+          <strong>Your Role</strong>
+          <p>You are an Analyst with the <strong>Collections Division</strong> assigned to review the storage and handling records from the Museum of Antiquities’ Special Collections wing. On the day the Iphigenia Codex disappeared, six artifacts were each placed into a different secure container. Although many logs are complete, several entries were misfiled or corrupted, leaving gaps in the inventory trail. You are looking for clues that will help you identify which artifact was placed in which container.</p>
+          <strong>Your Task Context</strong>
+          <p>Six artifacts were processed on the day of the theft:</p>
+          <ul>
+            <li>Vase</li>
+            <li>Coin Set</li>
+            <li>Pendant</li>
+            <li>Mask</li>
+            <li>Scroll</li>
+            <li>Tablet</li>
+          </ul>
+          <p>Each artifact was stored in one unique container:</p>
+          <ul>
+            <li>Jade Box</li>
+            <li>Bronze Cylinder</li>
+            <li>Linen Satchel</li>
+            <li>Marble Box</li>
+            <li>Wooden Crate</li>
+            <li>Iron Chest</li>
+          </ul>
+          <p>Each container holds exactly one artifact, and no container is used more than once.</p>
+          <strong>Your Goal</strong>
+          <p>Investigators have flagged the Pendant as the artifact most relevant to the Codex theft. Your task is to determine which container the Pendant was stored in. Once you identify that container, convert it to a letter code using the key below:</p>
+          <ul>
+            <li>Jade Box = A</li>
+            <li>Bronze Cylinder = B</li>
+            <li>Linen Satchel = C</li>
+            <li>Marble Box = D</li>
+            <li>Wooden Crate = E</li>
+            <li>Iron Chest = F</li>
+          </ul>
+          <p>Record this letter as the answer to your puzzle in the answer dropdown list. When you are ready for your answer to be submitted as part of the answer check the “Confirm Answer” checkbox.</p>
+          <strong>Your Clues</strong>
+          <p>On the “Provided Clues” tab you have been provided with a set of clues, some that apply to your puzzle and some that apply to your teammates’ puzzles. You must share information with each other so that each person can collect all clues relevant to his/her puzzle.</p>
+        clues_html: |
+          <p>Your provided clues include the following. Some of these clues apply to your puzzle and some apply to your teammates’ puzzles:</p>
+          <ul>
+            <li>Bravo camera was positioned immediately clockwise of Echo camera.</li>
+            <li>The Coin Set was stored in the Linen Satchel.</li>
+            <li>Echo camera occupied a head post (either W-Head or E-Head).</li>
+            <li>The Tablet was stored in a metal container (either the Bronze Cylinder or the Iron Chest).</li>
+            <li>Falcon Van delivered after Summit Van.</li>
+            <li>Summit Van did not deliver at 4 p.m.</li>
+          </ul>
+        briefing: |
+          Museum Investigation: The Case of the Missing Codex
+          Confidential Briefing — Collections Division
+          Property of the Museum of Antiquities — Internal Investigation
+
+          Role Introduction
+          You are a Collections Analyst assigned to review the storage and handling records from the
+          Museum of Antiquities’ Special Collections wing. On the day the Iphigenia Codex disappeared,
+          six artifacts were each placed into a different secure container. Although many logs are
+          complete, several entries were misfiled or corrupted, leaving gaps in the inventory trail.
+
+          Separately from your analysis, the investigation team has flagged one artifact—the Pendant—
+          as being of special interest due to forensic traces found near its display case. Your task is
+          to determine which container currently holds the Pendant.
+
+          Context
+          Artifacts: Vase, Coin Set, Pendant, Mask, Scroll, Tablet
+          Containers: Jade Box, Bronze Cylinder, Linen Satchel, Marble Box, Wooden Crate, Iron Chest
+          Each container holds exactly one artifact.
+
+          Goal
+          Determine which container holds the Pendant, then convert it to a letter code using:
+
+          Jade Box = J
+          Bronze Cylinder = B
+          Linen Satchel = L
+          Marble Box = M
+          Wooden Crate = W
+          Iron Chest = I
+
+          Record this letter as Code C.
+
+          Collections Division Storage Clues
+          1. The Pendant was not placed in any box (not Jade Box or Marble Box).
+          2. The Wooden Crate held either the Scroll or the Tablet.
+          3. The Bronze Cylinder did not contain the Pendant or the Scroll.
+          4. Beacon Truck delivered in the morning (before 12 p.m.).
+          5. Courier Cart delivered at 8 a.m.
+          6. Alpha was positioned immediately clockwise of Bravo.
+          7. Delta was positioned directly across from Alpha.
+
+  expedition:
+    title: "Group Expedition Planning"
+    stream_name: "Team Expedition Planning"
+    stream_description: "Planning team coordinating the multi-day expedition."
+    panel_title: "Orientation & Notes"
+    team_tab_label: "Team Orientation"
+    clues_tab_label: "Provided Constraints"
+    summary: >
+      You and a group of friends are organizing a multi-day expedition together. The trip involves
+      traveling through several locations, planning activities for each day, and making sure everyone
+      has the right equipment packed.
+    team_briefing_html: |
+      <p>In this team, you and two friends are organizing a multi-day expedition together. The trip involves traveling through several locations, planning activities for each day, and making sure everyone has the right equipment packed.</p>
+      <p>Because there’s a lot to figure out—and not much time—the planning has been divided up into the following roles:</p>
+      <ul>
+        <li><strong>Activity Planner:</strong> Figures out which <u>activities</u> happen on which days of the trip.</li>
+        <li><strong>Lodging Planner:</strong> Determines the order of <u>locations</u> or camps where the group will stay along the way.</li>
+        <li><strong>Equipment &amp; Supplies Planner:</strong> Decides how <u>equipment</u> and supplies are packed and assigned.</li>
+      </ul>
+      <p>In this team, you will fulfill one of these roles, as described further on the “Your Job” tab. Each person in your team is responsible for working out their part of the plan based on a set of constraints and preferences. Your goal as a group is to coordinate these individual planning decisions into a complete and workable expedition plan.</p>
+    instructions:
+      - "Work your own planning task first, then share your conclusion with the team."
+      - "Compare answers and resolve any conflicts so the full plan fits together."
+      - "You may use the AI assistant to track constraints or organize possibilities."
+    roles:
+      D:
+        role: "Activity Planner"
+        avatar: "/static/experiment/avatars/itinerary.png"
+        color: "#ff5869"
+        job_html: |
+          <strong>Your Role</strong>
+          <p>You are the <strong>Activity Planner</strong> for a group expedition with friends. Your responsibility is to determine which activities happen on which days of the trip. The group wants a balanced schedule that mixes strenuous activities with lighter ones, while also respecting logistical constraints. You are looking for constraints that will help you determine the optimal schedule of activities.</p>
+          <strong>Your Task Context</strong>
+          <p>The expedition lasts six days:</p>
+          <ul>
+            <li>Day 1</li>
+            <li>Day 2</li>
+            <li>Day 3</li>
+            <li>Day 4</li>
+            <li>Day 5</li>
+            <li>Day 6</li>
+          </ul>
+          <p>Exactly five major activities are planned, along with one rest day with no major activity scheduled.</p>
+          <ul>
+            <li>Hiking</li>
+            <li>Kayaking</li>
+            <li>Climbing</li>
+            <li>Wildlife Watching</li>
+            <li>Campfire Night</li>
+            <li>Rest Day</li>
+          </ul>
+          <p>Each activity occurs on exactly one day. No day has more than one activity.</p>
+          <strong>Your Goal</strong>
+          <p>Map out the activity itinerary and determine which day is the rest day. Convert that day to a letter code using the following key:</p>
+          <ul>
+            <li>Day 1 = A</li>
+            <li>Day 2 = B</li>
+            <li>Day 3 = C</li>
+            <li>Day 4 = D</li>
+            <li>Day 5 = E</li>
+            <li>Day 6 = F</li>
+          </ul>
+          <p>Record this letter as the answer to your task in the answer dropdown list. When you are ready for your answer to be submitted as part of the answer check the “Confirm Answer” checkbox.</p>
+          <strong>Your Constraints</strong>
+          <p>On the “Provided Constraints” tab you have been provided with a set of constraints, some that apply to your task and some that apply to your teammates’ tasks. You must share information with each other so that each person can collect all constraints relevant to his/her task.</p>
+        clues_html: |
+          <p>Your provided constraints include the following. Some of these constraints apply to your task and some apply to your teammates’ tasks:</p>
+          <ul>
+            <li>Hiking takes place before Climbing.</li>
+            <li>The River Camp is visited before the Lakeside Camp.</li>
+            <li>The Tent is packed in a pack whose color name has more letters than the pack holding the Water Filter.</li>
+            <li>Kayaking happens immediately before or immediately after Wildlife Watching.</li>
+            <li>The Stove is packed in the Blue Pack.</li>
+            <li>The Desert Outpost is not adjacent to the Coastal Hostel.</li>
+          </ul>
+        briefing: |
+          Group Expedition Planning Task
+          Individual Planning Briefing — Activity Planner
+
+          Your Role
+          You are the Activity Planner for a group expedition with friends. Your responsibility is to
+          determine which activities happen on which days of the trip.
+
+          The group wants a balanced schedule that mixes strenuous activities with lighter ones, while
+          also respecting logistical constraints. Some days will involve travel or rest rather than
+          planned activities.
+
+          Trip Overview
+          The expedition lasts six days:
+          Day 1, Day 2, Day 3, Day 4, Day 5, Day 6.
+
+          Exactly five major activities are planned. One day will be a Rest / Travel Day with no major
+          activity scheduled.
+
+          Planned Activities
+          - Hiking
+          - Kayaking
+          - Climbing
+          - Wildlife Watching
+          - Campfire Night
+
+          Each activity occurs on exactly one day. No day has more than one activity.
+
+          Itinerary Constraints
+          1. Hiking takes place before Climbing.
+          2. Kayaking happens immediately before or immediately after Wildlife Watching.
+          3. The Stove is packed in the Blue Pack.
+          4. The Tent is packed in a pack whose color name has more letters than the pack holding the
+             Water Filter.
+          5. The River Camp is visited before the Lakeside Camp.
+          6. The Desert Outpost is not adjacent to the Coastal Hostel.
+
+          Your Task
+          Determine which day is the Rest / Travel Day.
+
+          Convert that day into a number code:
+          Day 1 → 1
+          Day 2 → 2
+          Day 3 → 3
+          Day 4 → 4
+          Day 5 → 5
+          Day 6 → 6
+
+          Record this as the Itinerary Planner’s Code.
+
+          Notes
+          All constraints must be satisfied simultaneously. There is one unique solution.
+
+          You may use scratch paper, tables, or the AI assistant to help organize possibilities. You do
+          not need information from the other planners to solve this puzzle, but you will need to share
+          your final answer with the group.
+      E:
+        role: "Route & Lodging Planner"
+        avatar: "/static/experiment/avatars/route_lodging.png"
+        color: "#b5e4a0"
+        job_html: |
+          <strong>Your Role</strong>
+          <p>You are the <strong>Lodging Planner</strong> for a group expedition with friends. Your responsibility is to determine the order of locations the group will visit and where the group will stay each night. The expedition follows a single linear route. The order of locations matters, and certain logistical constraints limit which lodging options can be used on which nights.</p>
+          <strong>Your Task Context</strong>
+          <p>The expedition includes six locations visited in a fixed order. Each location is visited on a different night:</p>
+          <ul>
+            <li>River Camp</li>
+            <li>Forest Cabin</li>
+            <li>Mountain Lodge</li>
+            <li>Lakeside Camp</li>
+            <li>Desert Outpost</li>
+            <li>Coastal Hostel</li>
+          </ul>
+          <p>Each location is used exactly once.</p>
+          <strong>Your Goal</strong>
+          <p>Map out the lodging order and determine which location is visited on the fourth night of the expedition.</p>
+          <p>Convert that location into a letter code using the following key:</p>
+          <ul>
+            <li>River Camp = A</li>
+            <li>Forest Cabin = B</li>
+            <li>Mountain Lodge = C</li>
+            <li>Lakeside Camp = D</li>
+            <li>Desert Outpost = E</li>
+            <li>Coastal Hostel = F</li>
+          </ul>
+          <p>Record this letter as the answer to your task in the answer dropdown list. When you are ready for your answer to be submitted as part of the answer check the “Confirm Answer” checkbox.</p>
+          <strong>Your Constraints</strong>
+          <p>On the “Provided Constraints” tab you have been provided with a set of constraints, some that apply to your task and some that apply to your teammates’ tasks. You must share information with each other so that each person can collect all constraints relevant to his/her task.</p>
+        clues_html: |
+          <p>Your provided constraints include the following. Some of these constraints apply to your task and some apply to your teammates’ tasks:</p>
+          <ul>
+            <li>The Satellite Phone is not packed in the Yellow Pack.</li>
+            <li>Exactly two days occur between Kayaking and Climbing.</li>
+            <li>The Mountain Lodge is visited immediately after the Forest Cabin.</li>
+            <li>The Rest / Travel Day occurs after Hiking, but before Campfire Night.</li>
+            <li>The Lakeside Camp is not at either end of the route.</li>
+            <li>The Water Filter is not packed in the Green Pack.</li>
+            <li>The Camera is packed in a pack that is alphabetically earlier than the Tent’s pack.</li>
+          </ul>
+        briefing: |
+          Group Expedition Planning Task
+          Individual Planning Briefing — Route & Lodging Planner
+
+          Your Role
+          You are the Route & Lodging Planner for a group expedition with friends. Your responsibility
+          is to determine the order of locations the group will visit and where the group will stay each
+          night.
+
+          The expedition follows a single linear route. The order of locations matters, and certain
+          logistical constraints limit which lodging options can be used on which nights.
+
+          Route Overview
+          The expedition includes six locations visited in a fixed west-to-east order. Each location is
+          visited on a different night.
+
+          Locations:
+          - River Camp
+          - Forest Cabin
+          - Mountain Lodge
+          - Lakeside Camp
+          - Desert Outpost
+          - Coastal Hostel
+
+          Each location is used exactly once.
+
+          Route Constraints
+          1. The River Camp precedes the Desert Outpost with exactly one location in between.
+          2. The Coastal Hostel is visited on the last night.
+          3. The Satellite Phone is not packed in the Yellow Pack.
+          4. The Water Filter is not packed in the Green Pack.
+          5. Exactly two days occur between Kayaking and Climbing.
+          6. The Rest / Travel Day occurs after Hiking, but before Campfire Night.
+
+          Your Task
+          Determine which location is visited on the fourth night of the expedition.
+
+          Convert that location into a number code:
+          River Camp → 1
+          Forest Cabin → 2
+          Mountain Lodge → 3
+          Lakeside Camp → 4
+          Desert Outpost → 5
+          Coastal Hostel → 6
+
+          Record this as the Route & Lodging Planner’s Code.
+
+          Notes
+          All constraints must be satisfied simultaneously. There is one unique solution.
+
+          You may use diagrams, tables, or the AI assistant to help organize possibilities. You do not
+          need information from the other planners to solve this puzzle, but you will need to share your
+          final answer with the group.
+      F:
+        role: "Equipment & Supplies Planner"
+        avatar: "/static/experiment/avatars/equipment_supplies.png"
+        color: "#b1e7f7"
+        job_html: |
+          <strong>Your Role</strong>
+          <p>You are the <strong>Equipment Planner</strong> for a group expedition with friends. Your responsibility is to determine how essential equipment is packed and distributed among the group’s bags.</p>
+          <p>Because space is limited and some items require special handling, the packing plan must satisfy a set of constraints.</p>
+          <strong>Your Task Context</strong>
+          <p>Six essential items must be packed:</p>
+          <ul>
+            <li>Tent</li>
+            <li>Stove</li>
+            <li>First Aid Kit</li>
+            <li>Camera</li>
+            <li>Water Filter</li>
+            <li>Satellite Phone</li>
+          </ul>
+          <p>The items are packed into six different backpacks:</p>
+          <ul>
+            <li>Red Pack</li>
+            <li>Blue Pack</li>
+            <li>Green Pack</li>
+            <li>Yellow Pack</li>
+            <li>Black Pack</li>
+            <li>Orange Pack</li>
+          </ul>
+          <p>Each backpack holds exactly one item, and each item goes into exactly one backpack.</p>
+          <strong>Your Goal</strong>
+          <p>Map out the packing plan and determine which backpack contains the Satellite Phone.</p>
+          <p>Convert that backpack to a letter code using the following key:</p>
+          <ul>
+            <li>Red Pack = A</li>
+            <li>Blue Pack = B</li>
+            <li>Green Pack = C</li>
+            <li>Yellow Pack = D</li>
+            <li>Black Pack = E</li>
+            <li>Orange Pack = F</li>
+          </ul>
+          <p>Record this letter as the answer to your task in the answer dropdown list. When you are ready for your answer to be submitted as part of the answer check the “Confirm Answer” checkbox.</p>
+          <strong>Your Constraints</strong>
+          <p>On the “Provided Constraints” tab you have been provided with a set of constraints, some that apply to your task and some that apply to your teammates’ tasks. You must share information with each other so that each person can collect all constraints relevant to his/her task.</p>
+        clues_html: |
+          <p>Your provided constraints include the following. Some of these constraints apply to your task and some apply to your teammates’ tasks:</p>
+          <ul>
+            <li>The Coastal Hostel is visited on the last night.</li>
+            <li>The First Aid Kit is packed in either the Red Pack or the Blue Pack.</li>
+            <li>The River Camp precedes the Desert Outpost with exactly one location in between.</li>
+            <li>The Camera is not packed in the Black Pack or the Orange Pack.</li>
+            <li>Campfire Night occurs on Day 5.</li>
+            <li>Wildlife Watching does not occur on Day 2.</li>
+          </ul>
+        briefing: |
+          Group Expedition Planning Task
+          Individual Planning Briefing — Equipment & Supplies Planner
+
+          Your Role
+          You are the Equipment & Supplies Planner for a group expedition with friends. Your
+          responsibility is to determine how essential equipment is packed and distributed among the
+          group’s bags.
+
+          Because space is limited and some items require special handling, the packing plan must
+          satisfy a set of constraints.
+
+          Packing Overview
+          Six essential items must be packed:
+          - Tent
+          - Stove
+          - First Aid Kit
+          - Camera
+          - Water Filter
+          - Satellite Phone
+
+          The items are packed into six different backpacks:
+          - Red Pack
+          - Blue Pack
+          - Green Pack
+          - Yellow Pack
+          - Black Pack
+          - Orange Pack
+
+          Each backpack holds exactly one item, and each item goes into exactly one backpack.
+
+          Packing Constraints
+          1. The First Aid Kit is packed in either the Red Pack or the Blue Pack.
+          2. The Camera is not packed in the Black Pack or the Orange Pack.
+          3. The Camera is packed in a pack that is alphabetically earlier than the Tent’s pack.
+          4. Wildlife Watching does not occur on Day 2.
+          5. Campfire Night occurs on Day 5.
+          6. The Lakeside Camp is not at either end of the route.
+          7. The Mountain Lodge is visited immediately after the Forest Cabin.
+
+          Your Task
+          Determine which backpack contains the Satellite Phone.
+
+          Convert that backpack to a number code:
+          Red Pack → 1
+          Blue Pack → 2
+          Green Pack → 3
+          Yellow Pack → 4
+          Black Pack → 5
+          Orange Pack → 6
+
+          Record this as the Equipment & Supplies Planner’s Code.
+
+          Notes
+          All constraints must be satisfied simultaneously. There is one unique solution.
+
+          You may use a table, elimination grid, or the AI assistant to help organize possibilities.
+          You do not need information from the other planners to solve this puzzle, but you will need
+          to share your final answer with the group.
+
+batches:
+  - batch_id: "batch-001"
+    teams:
+      - team_id: "team-1"
+        scenario_key: "museum"
+        topic_name: "batch-001-team-1"
+        ai_attitude: "pro"
+        members:
+          - email: "taylor.quinn+experiment@zulipdev.com"
+            analyst: "A"
+          - email: "quinn.hart+experiment@zulipdev.com"
+            analyst: "B"
+          - email: "ellis.marin+experiment@zulipdev.com"
+            analyst: "C"
+      - team_id: "team-2"
+        scenario_key: "museum"
+        topic_name: "batch-001-team-2"
+        ai_attitude: "anti"
+        members:
+          - email: "morgan.reese+experiment@zulipdev.com"
+            analyst: "B"
+          - email: "riley.noor+experiment@zulipdev.com"
+            analyst: "C"
+          - email: "rowan.pike+experiment@zulipdev.com"
+            analyst: "A"
+      - team_id: "team-3"
+        scenario_key: "museum"
+        topic_name: "batch-001-team-3"
+        ai_attitude: "none"
+        members:
+          - email: "avery.lane+experiment@zulipdev.com"
+            analyst: "C"
+          - email: "casey.voss+experiment@zulipdev.com"
+            analyst: "A"
+          - email: "skyler.ames+experiment@zulipdev.com"
+            analyst: "B"
+      - team_id: "team-4"
+        scenario_key: "expedition"
+        topic_name: "batch-001-team-4"
+        ai_attitude: "pro"
+        members:
+          - email: "taylor.quinn+experiment@zulipdev.com"
+            analyst: "D"
+          - email: "morgan.reese+experiment@zulipdev.com"
+            analyst: "E"
+          - email: "avery.lane+experiment@zulipdev.com"
+            analyst: "F"
+      - team_id: "team-5"
+        scenario_key: "expedition"
+        topic_name: "batch-001-team-5"
+        ai_attitude: "anti"
+        members:
+          - email: "quinn.hart+experiment@zulipdev.com"
+            analyst: "E"
+          - email: "riley.noor+experiment@zulipdev.com"
+            analyst: "F"
+          - email: "casey.voss+experiment@zulipdev.com"
+            analyst: "D"
+      - team_id: "team-6"
+        scenario_key: "expedition"
+        topic_name: "batch-001-team-6"
+        ai_attitude: "none"
+        members:
+          - email: "ellis.marin+experiment@zulipdev.com"
+            analyst: "F"
+          - email: "rowan.pike+experiment@zulipdev.com"
+            analyst: "D"
+          - email: "skyler.ames+experiment@zulipdev.com"
+            analyst: "E"

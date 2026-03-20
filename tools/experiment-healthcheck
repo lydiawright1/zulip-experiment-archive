@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+URL="${1:-https://mtmexp.duckdns.org/}"
+
+pass=true
+notes=()
+
+check_cmd() {
+    local name="$1"
+    shift
+    if "$@" >/dev/null 2>&1; then
+        notes+=("PASS: $name")
+    else
+        notes+=("FAIL: $name")
+        pass=false
+    fi
+}
+
+check_cmd "tmux demo session exists" tmux has-session -t zulip-demo
+check_cmd "run-dev process active" pgrep -f "[r]un-dev"
+check_cmd "port 9991 listening" bash -lc "ss -ltn 2>/dev/null | grep -q '127.0.0.1:9991'"
+check_cmd "port 9992 listening" bash -lc "ss -ltn 2>/dev/null | grep -q '127.0.0.1:9992'"
+check_cmd "port 9993 listening" bash -lc "ss -ltn 2>/dev/null | grep -q '127.0.0.1:9993'"
+check_cmd "public URL reachable ($URL)" curl -kfsS --max-time 8 "$URL"
+
+printf '%s\n' "${notes[@]}"
+
+if [[ "$pass" == true ]]; then
+    echo "OVERALL: PASS"
+    exit 0
+fi
+
+echo "OVERALL: FAIL"
+echo "Try: ./tools/experiment-runtime demo-restart"
+exit 1
+

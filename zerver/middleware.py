@@ -346,6 +346,8 @@ class LogRequests(MiddlewareMixin):
             return response
 
         remote_ip = request.META["REMOTE_ADDR"]
+        if response.status_code == 404 and request.path.startswith("/experiment/"):
+            logging.warning("Experiment 404: %s %s", request.method, request.path)
 
         # Get the requester's identifier and client, if available.
         request_notes = RequestNotes.get_notes(request)

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Survey Complete</title>
+    <style>
+      :root {
+        font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+        color: #101828;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.25rem;
+        background: #f8fafc;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #e4e7ec;
+        border-radius: 0.85rem;
+        padding: 1rem 1.2rem;
+        width: min(520px, 100%);
+        box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+      }
+      h1 {
+        margin: 0 0 0.35rem;
+        font-size: 1.05rem;
+      }
+      p {
+        margin: 0.2rem 0;
+        color: #475467;
+      }
+      a {
+        color: #4f46e5;
+        text-decoration: none;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Survey recorded</h1>
+      <p>You can now return to the experiment.</p>
+      <p><a href="{{ continue_url }}" target="_top" rel="noopener">Continue to experiment</a></p>
+    </div>
+    <script>
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({type: "experiment_survey_complete"}, window.location.origin);
+      } else {
+        window.location.replace("{{ continue_url }}");
+      }
+    </script>
+  </body>
+</html>

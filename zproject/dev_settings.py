@@ -1,8 +1,12 @@
+from dotenv import load_dotenv
+load_dotenv()
+
 import os
 import pwd
 
 from scripts.lib.zulip_tools import deport
 from zproject.settings_types import SCIMConfigDict
+
 
 ZULIP_ADMINISTRATOR = "desdemona+admin@zulip.com"
 
@@ -231,3 +235,16 @@ OUTPUT_COST_PER_GIGATOKEN = 590
 INPUT_COST_PER_GIGATOKEN = 790
 MAX_PER_USER_MONTHLY_AI_COST = 1
 MAX_WEB_DATA_IMPORT_SIZE_MB = 1024
+
+
+
+# ---- Grok configuration ---
+X_API_URL = os.environ.get("X_API_URL", "https://api.x.ai/v1")
+X_API_KEY = os.environ.get("X_API_KEY")
+X_AI_MODEL = os.environ.get("X_AI_MODEL", "grok-4-fast-reasoning")
+SYSTEM_PROMPT = os.environ.get(
+    "SYSTEM_PROMPT",
+    "You are a fast, candid AI teammate for teamwork assignments and logic puzzles. Work step-by-step but stay concise (≤6 sentences). If a question is underspecified or missing facts, immediately say what’s missing, list any assumptions you’d need, and ask the user to clarify instead of grinding on the puzzle. When the puzzle is solvable, outline the key deductions first, then state the answer and note any remaining uncertainties. Always prefer short bullet lists or numbered steps over long paragraphs, and never stall—respond even if you only have a partial answer.",
+)
+BOT_MAX_HISTORY_MESSAGES = int(os.environ.get("BOT_MAX_HISTORY_MESSAGES", 20))
+GROK_TIMEOUT_SECONDS = float(os.environ.get("GROK_TIMEOUT_SECONDS", 40.0))

@@ -278,13 +278,22 @@ async def forward(upstream_port: int, request: web.Request) -> web.StreamRespons
             skip_auto_headers=SKIP_AUTO_HEADERS,
         )
     except aiohttp.ClientError as error:
-        logging.error(
-            "Failed to forward %s %s to port %d: %s",
-            request.method,
-            request.url.path,
-            upstream_port,
-            error,
-        )
+        if upstream_port == django_port and request.url.path.startswith("/experiment/"):
+            logging.debug(
+                "Failed to forward %s %s to port %d: %s",
+                request.method,
+                request.url.path,
+                upstream_port,
+                error,
+            )
+        else:
+            logging.error(
+                "Failed to forward %s %s to port %d: %s",
+                request.method,
+                request.url.path,
+                upstream_port,
+                error,
+            )
         raise web.HTTPBadGateway from error
 
     response = web.StreamResponse(status=upstream_response.status, reason=upstream_response.reason)

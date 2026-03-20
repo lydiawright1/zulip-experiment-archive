@@ -1,0 +1,3600 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Collaboration Experiment</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      }
+      body {
+        margin: 0;
+        background: #eef1f7;
+        color: #111827;
+      }
+      .experiment-shell {
+        display: grid;
+        grid-template-columns: 200px 1fr;
+        height: 100vh;
+      }
+      .experiment-toolbar {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 0.5rem;
+      }
+      .exit-link {
+        color: #f87171;
+        font-weight: 600;
+        text-decoration: none;
+        border-bottom: 1px solid transparent;
+        padding-bottom: 2px;
+        transition: border 0.1s ease;
+      }
+      .exit-link:hover {
+        border-bottom-color: currentColor;
+      }
+      .workspace-nav {
+        background: #101828;
+        color: #f5f5f5;
+        padding: 1.2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.2rem;
+      }
+      .workspace-nav h1 {
+        font-size: 1.1rem;
+        margin: 0;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .workspace-nav ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+      .workspace-nav button {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 0.75rem;
+        padding: 0.85rem 1rem;
+        text-align: left;
+        color: inherit;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: background 0.2s, border 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+      .workspace-nav button.active {
+        background: #fff;
+        color: #111827;
+        border-color: #fff;
+      }
+      .workspace-nav button.tour-demo-target {
+        animation: workspace-switch-pulse 1.15s ease-in-out infinite;
+      }
+      .workspace-nav button.tour-demo-click {
+        transform: scale(0.98);
+      }
+      @keyframes workspace-switch-pulse {
+        0%, 100% {
+          box-shadow: 0 0 0 0 rgba(96, 165, 250, 0);
+        }
+        45% {
+          box-shadow: 0 0 0 6px rgba(96, 165, 250, 0.28);
+        }
+      }
+      .workspace-nav .button-label {
+        flex: 1;
+      }
+      .workspace-nav .unread-badge {
+        background: #ef4444;
+        color: #fff;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.1rem 0.45rem;
+        border-radius: 999px;
+        min-width: 1.5rem;
+        text-align: center;
+      }
+      .instructions-modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.5);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+        padding: 1.5rem;
+      }
+      .instructions-modal.is-open {
+        display: flex;
+      }
+      .instructions-card {
+        background: #fff;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        max-width: 760px;
+        width: 100%;
+        max-height: 85vh;
+        overflow: auto;
+        box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
+      }
+      .instructions-card h3 {
+        margin: 0 0 0.75rem;
+        font-size: 1.2rem;
+      }
+      #instructions-character-name {
+        display: block;
+        font-size: 1.2rem;
+        line-height: 1.2;
+      }
+      .instructions-card p {
+        margin: 0 0 0.85rem;
+        color: #101828;
+      }
+      .instructions-carousel {
+        margin: 0.2rem 0 0.6rem;
+      }
+      .instructions-slide-viewport {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 0.7rem;
+      }
+      .instructions-arrow {
+        width: 34px;
+        height: 34px;
+        border-radius: 999px;
+        border: 1px solid #d0d5dd;
+        background: #fff;
+        color: #344054;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .instructions-arrow:hover:not(:disabled) {
+        background: #f9fafb;
+      }
+      .instructions-arrow:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .instructions-slides {
+        min-height: 168px;
+      }
+      .instructions-slide {
+        display: none;
+        color: #101828;
+        line-height: 1.45;
+        font-size: 1rem;
+      }
+      .instructions-slide h3 {
+        margin: 0 0 0.75rem;
+        font-size: 1.2rem;
+      }
+      .instructions-slide p {
+        margin: 0 0 0.85rem;
+        color: #101828;
+      }
+      .instructions-slide.is-active {
+        display: block;
+      }
+      .instructions-dots {
+        display: flex;
+        justify-content: center;
+        gap: 0.4rem;
+        margin-top: 0.65rem;
+      }
+      .instructions-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        border: none;
+        background: #98a2b3;
+        padding: 0;
+        cursor: pointer;
+      }
+      .instructions-dot.is-active {
+        background: #111827;
+      }
+      .instructions-card .close-row {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 1rem;
+      }
+      .instructions-card .close-row button {
+        border: 1px solid #d0d5dd;
+        background: #111827;
+        color: #fff;
+        padding: 0.5rem 1rem;
+        border-radius: 999px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .tour-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        z-index: 2200;
+        display: none;
+      }
+      .tour-overlay.is-open {
+        display: block;
+      }
+      .tour-highlight {
+        position: relative;
+        z-index: 2250 !important;
+        border-radius: 0;
+        box-shadow: 0 0 0 3px #60a5fa, 0 0 0 8px rgba(96, 165, 250, 0.25);
+      }
+      .tour-highlight#team-messages,
+      .tour-highlight#ai-messages {
+        background: #fff;
+      }
+      .tour-popover {
+        position: fixed;
+        width: min(420px, calc(100vw - 2rem));
+        background: #fff;
+        border-radius: 0.9rem;
+        border: 1px solid #d0d5dd;
+        box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+        z-index: 2300;
+        padding: 0.9rem 0.95rem;
+        display: none;
+      }
+      .tour-popover.is-open {
+        display: block;
+      }
+      .tour-title {
+        margin: 0 0 0.35rem;
+        font-size: 1rem;
+        font-weight: 700;
+        color: #101828;
+      }
+      .tour-body {
+        margin: 0;
+        color: #334155;
+        font-size: 0.9rem;
+        line-height: 1.45;
+        white-space: pre-line;
+      }
+      .tour-progress {
+        margin-top: 0.7rem;
+        display: flex;
+        gap: 0.35rem;
+      }
+      .tour-progress-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #d1d5db;
+      }
+      .tour-progress-dot.is-active {
+        background: #111827;
+      }
+      .tour-actions {
+        margin-top: 0.8rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+      .tour-actions-left,
+      .tour-actions-right {
+        display: flex;
+        gap: 0.45rem;
+      }
+      .tour-btn {
+        border: 1px solid #d0d5dd;
+        border-radius: 999px;
+        background: #fff;
+        color: #334155;
+        font-size: 0.82rem;
+        font-weight: 700;
+        padding: 0.28rem 0.72rem;
+        cursor: pointer;
+      }
+      .tour-btn.primary {
+        background: #111827;
+        color: #fff;
+        border-color: #111827;
+      }
+      .tour-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .workspace-main {
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        overflow: hidden;
+        position: relative;
+      }
+      .workspace-header {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+        align-items: stretch;
+      }
+      .workspace-title-area {
+        max-width: 58ch;
+      }
+      .workspace-top-strip {
+        display: grid;
+        grid-template-columns: minmax(620px, 1.7fr) minmax(420px, 1.3fr);
+        gap: 1rem;
+        align-items: start;
+      }
+      .workspace-roster {
+        display: block;
+      }
+      .workspace-header h2 {
+        margin: 0;
+        font-size: 1.5rem;
+      }
+      .workspace-title-row {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+      .overall-instructions-button {
+        border: 1px solid #93c5fd;
+        background: #e0f2fe;
+        color: #0c4a6e;
+        border-radius: 999px;
+        padding: 0.28rem 0.7rem;
+        font-size: 0.85rem;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+      }
+      .overall-instructions-button::before {
+        content: "ⓘ";
+        font-size: 0.82rem;
+        line-height: 1;
+      }
+      .overall-instructions-button:hover {
+        background: #d2ecfd;
+        border-color: #7fb6f8;
+      }
+      .overall-instructions-button:focus-visible {
+        outline: 2px solid #93c5fd;
+        outline-offset: 2px;
+      }
+      .overall-instructions-button.pulse {
+        border-color: #2563eb;
+        background: #bfdbfe;
+        color: #1e3a8a;
+        box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.7), 0 0 0 2px rgba(191, 219, 254, 0.95);
+        animation: instructionsPulse 1.35s ease-out 3;
+      }
+      @keyframes instructionsPulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.65), 0 0 0 2px rgba(191, 219, 254, 0.95);
+          transform: scale(1);
+        }
+        70% {
+          box-shadow: 0 0 0 14px rgba(37, 99, 235, 0), 0 0 0 2px rgba(191, 219, 254, 0);
+          transform: scale(1.06);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(37, 99, 235, 0), 0 0 0 0 rgba(191, 219, 254, 0);
+          transform: scale(1);
+        }
+      }
+      .workspace-summary {
+        color: #475467;
+        margin-top: 0.25rem;
+        max-width: 50ch;
+      }
+      .ai-attitude-pro {
+        color: #166534;
+        background: #dcfce7;
+        border-color: #86efac;
+      }
+      .ai-attitude-anti {
+        color: #991b1b;
+        background: #fee2e2;
+        border-color: #fca5a5;
+      }
+      .ai-attitude-neutral {
+        color: #374151;
+        background: #e5e7eb;
+        border-color: #d1d5db;
+      }
+      .workspace-members {
+        text-align: right;
+        font-size: 0.9rem;
+      }
+      .workspace-panels {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+        min-height: 0;
+      }
+      .workspace-roles {
+        display: block;
+      }
+      .team-members-box {
+        background: #fff;
+        border: 1px solid #e4e7ec;
+        border-radius: 0.85rem;
+        padding: 0.75rem 0.85rem;
+        box-shadow: 0 8px 16px rgba(15, 23, 42, 0.06);
+      }
+      .team-members-title {
+        margin: 0 0 0.55rem;
+        font-size: 0.75rem;
+        color: #475467;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-weight: 700;
+      }
+      .team-members-list {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(170px, 1fr));
+        gap: 0.45rem;
+      }
+      .team-member-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        border: 1px solid transparent;
+        border-radius: 0.7rem;
+        padding: 0.35rem 0.45rem;
+        min-width: 0;
+      }
+      .team-member-row.is-current {
+        border-color: #111827;
+      }
+      .team-member-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.05rem;
+        font-weight: 600;
+        overflow: hidden;
+        background: transparent;
+        flex: 0 0 30px;
+      }
+      .team-member-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .team-member-content {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        min-width: 0;
+      }
+      .team-member-name-row {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        min-width: 0;
+      }
+      .team-member-name {
+        margin: 0;
+        font-size: 1.02rem;
+        font-weight: 700;
+        color: #101828;
+        white-space: nowrap;
+      }
+      .team-member-role {
+        margin: 0;
+        font-size: 0.9rem;
+        color: #475467;
+        line-height: 1.25;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+        word-break: break-word;
+      }
+      .team-member-role {
+        margin: 0;
+        font-size: 0.88rem;
+        color: #475467;
+        letter-spacing: 0;
+        text-transform: none;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 1.25;
+      }
+      .team-member-name-row {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-width: 0;
+      }
+      .team-member-name {
+        margin: 0;
+        font-size: 1.02rem;
+        font-weight: 600;
+        color: #101828;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .team-member-you {
+        display: inline-flex;
+        align-items: center;
+        width: auto;
+        font-size: 0.66rem;
+        font-weight: 700;
+        color: #1d4ed8;
+        background: #dbeafe;
+        border: 1px solid #93c5fd;
+        border-radius: 999px;
+        padding: 0.06rem 0.35rem;
+        white-space: nowrap;
+        line-height: 1.15;
+      }
+      .role-card {
+        background: #fff;
+        border: 1px solid #e4e7ec;
+        border-radius: 0.85rem;
+        padding: 0.65rem 0.85rem;
+        box-shadow: 0 8px 16px rgba(15, 23, 42, 0.06);
+        min-height: auto;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-align: left;
+      }
+      .role-card.is-current {
+        border-color: #111827;
+      }
+      .role-card h4 {
+        margin: 0 0 0.2rem;
+        font-size: 0.74rem;
+        color: #475467;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .role-card .role-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.35rem;
+        color: #fff;
+        font-weight: 600;
+        overflow: hidden;
+        background: transparent;
+      }
+      .role-card .role-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .role-card-content {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .role-card-content p {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 600;
+        color: #101828;
+      }
+      .panel {
+        background: #fff;
+        border-radius: 1rem;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+        display: flex;
+        flex-direction: column;
+        padding: 1.25rem;
+        min-height: 0;
+        min-width: 0;
+      }
+      .panel header {
+        margin-bottom: 0.5rem;
+      }
+      .panel-header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+      .panel header h3 {
+        margin: 0;
+        font-size: 1.05rem;
+      }
+      .ai-panel-title-row {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+      .ai-attitude-inline {
+        font-size: 0.92rem;
+        font-weight: 700;
+        padding: 0.2rem 0.55rem;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        letter-spacing: 0.01em;
+      }
+      .ai-attitude-inline.is-plain {
+        border-color: #d0d5dd;
+        background: #fff;
+        color: #334155;
+      }
+      .ai-attitude-composer-slot {
+        display: none;
+        margin-top: 0.4rem;
+        margin-bottom: 0.15rem;
+      }
+      .ai-attitude-composer-slot.is-visible {
+        display: block;
+      }
+      #ai-assistant-panel.ai-norm-panel-pro {
+        background: #ecfdf3;
+      }
+      #ai-assistant-panel.ai-norm-panel-anti {
+        background: #fef2f2;
+      }
+      #ai-assistant-panel.ai-norm-panel-neutral {
+        background: #f8fafc;
+      }
+      .panel-popout-toggle {
+        border: 1px solid #d0d5dd;
+        background: #fff;
+        color: #344054;
+        border-radius: 999px;
+        padding: 0.2rem 0.65rem;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .panel-popout-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.5);
+        z-index: 2050;
+        display: none;
+      }
+      .panel-popout-backdrop.is-open {
+        display: block;
+      }
+      .panel.is-popout {
+        position: fixed;
+        z-index: 2060;
+        top: 4vh;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(900px, 92vw);
+        height: 90vh;
+        margin: 0;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+      }
+      .tab-bar {
+        display: flex;
+        gap: 0.4rem;
+        margin-top: 0.5rem;
+        flex-wrap: wrap;
+      }
+      .tab-button {
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        color: #475467;
+        padding: 0.25rem 0.65rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .tab-button.is-active {
+        background: #111827;
+        border-color: #111827;
+        color: #fff;
+      }
+      .tab-panel {
+        display: none;
+      }
+      .tab-panel.is-active {
+        display: block;
+      }
+      .completion-overlay {
+        position: absolute;
+        inset: 0;
+        background: #fff;
+        border-radius: 1rem;
+        z-index: 20;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #111827;
+        padding: 0.75rem;
+      }
+      .team-briefing p {
+        margin: 0 0 0.85rem;
+        color: #475467;
+      }
+      .team-briefing ul {
+        margin: 0.6rem 0 0.9rem 1.2rem;
+        padding: 0;
+        color: #475467;
+      }
+      .team-briefing li {
+        margin-bottom: 0.5rem;
+      }
+      .message-scroll {
+        flex: 1;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding-right: 0.5rem;
+      }
+      .message {
+        padding: 0.75rem;
+        border-radius: 0.85rem;
+        border: none;
+        transition: background 0.15s ease;
+        width: auto;
+        max-width: 100%;
+        min-width: 60px;
+        margin-bottom: 0;
+        display: inline-block;
+        width: fit-content;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        font-size: 0.9rem;
+        flex: 0 0 auto;
+        white-space: pre-wrap;
+      }
+      .message-bubble-wrap {
+        position: relative;
+        display: inline-flex;
+        align-items: flex-start;
+        max-width: 70%;
+        flex: 0 0 auto;
+      }
+      .message-block {
+        margin-bottom: 0.85rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        position: relative;
+        width: 100%;
+      }
+      .message-block.message-left {
+        margin-right: auto;
+        align-items: flex-start;
+        text-align: left;
+      }
+      .message-block.message-right {
+        margin-left: auto;
+        align-items: flex-end;
+        text-align: right;
+      }
+      .message-block.message-right .message-row {
+        justify-content: flex-end;
+      }
+      .message-block.message-right .message-bubble-wrap {
+        margin-left: auto;
+      }
+      .message-block.message-right .message-row {
+        justify-content: flex-end;
+      }
+      .message-block.message-right .message {
+        text-align: left;
+      }
+      .message-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        position: relative;
+        flex-wrap: nowrap;
+        width: 100%;
+      }
+      .message-block.message-right .message-reply-preview {
+        align-self: flex-end;
+      }
+      .message-block.message-left .message-reply-preview {
+        align-self: flex-start;
+      }
+      .message-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #fff;
+        background: #fff;
+        border: none;
+      }
+      .message-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        padding: 3px;
+        box-sizing: border-box;
+        background: #fff;
+      }
+      .message-block.message-right .message-avatar img {
+        transform: scaleX(-1);
+      }
+      .message-meta {
+        font-size: 0.75rem;
+        color: #475467;
+        margin-bottom: 0.15rem;
+      }
+      .message strong {
+        display: block;
+        margin-bottom: 0.2rem;
+        font-size: 0.9rem;
+      }
+      .message time {
+        display: block;
+        font-size: 0.75rem;
+        color: #707785;
+      }
+      .message-outgoing {
+        background: #e0efff;
+      }
+      .message-reply-preview {
+        font-size: 0.75rem;
+        color: #475467;
+        background: #f8fafc;
+        border-left: 3px solid #94a3b8;
+        padding: 0.35rem 0.5rem;
+        border-radius: 0.5rem;
+        max-width: 70%;
+      }
+      .message-actions {
+        display: none;
+      }
+      .message-toolbar {
+        position: absolute;
+        top: -18px;
+        right: auto;
+        left: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.25rem 0.35rem;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 999px;
+        box-shadow: 0 10px 20px rgba(15, 23, 42, 0.12);
+        opacity: 0;
+        transform: translateY(-4px);
+        transition: opacity 0.15s ease, transform 0.15s ease;
+        z-index: 2;
+      }
+      .message-block.message-left .message-toolbar {
+        left: 42px;
+      }
+      .message-block.message-right .message-toolbar {
+        left: auto;
+        right: 0;
+      }
+      .message-block:hover .message-toolbar {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .message-toolbar button {
+        border: none;
+        background: transparent;
+        font-size: 1rem;
+        cursor: pointer;
+        line-height: 1;
+        padding: 0.1rem 0.2rem;
+      }
+      .message-toolbar .reply-pill {
+        border: 1px solid #e2e8f0;
+        border-radius: 999px;
+        padding: 0.1rem 0.5rem;
+        font-size: 0.75rem;
+        color: #475467;
+      }
+      .message-action-button {
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        color: #475467;
+        font-size: 0.72rem;
+        padding: 0.2rem 0.45rem;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      .message-reactions {
+        position: absolute;
+        bottom: -10px;
+        right: 6px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.3rem;
+        margin-top: 0;
+        z-index: 1;
+      }
+      .message-reaction-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.2rem 0.45rem;
+        border-radius: 999px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        font-size: 0.75rem;
+        color: #344054;
+      }
+      .message-highlight .message {
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+      }
+      .reply-preview {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.6rem;
+        padding: 0.45rem 0.6rem;
+        margin-bottom: 0.45rem;
+        font-size: 0.8rem;
+        color: #475467;
+      }
+      .reply-preview strong {
+        color: #111827;
+      }
+      .reply-preview button {
+        border: none;
+        background: transparent;
+        color: #98a2b3;
+        cursor: pointer;
+        font-size: 1rem;
+      }
+      .team-typing {
+        min-height: 1.1rem;
+        margin-top: 0.35rem;
+        color: #64748b;
+        font-size: 0.8rem;
+        font-style: italic;
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+      .ai-message {
+        padding: 0.65rem;
+        border-radius: 0.75rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+        display: block;
+        max-width: 90%;
+        width: fit-content;
+        word-break: break-word;
+        white-space: pre-wrap;
+      }
+      .ai-message.user {
+        background: #f4f6fb;
+        border-left: none;
+        text-align: left;
+        margin-left: auto;
+        margin-right: 0;
+      }
+      .ai-message.assistant {
+        background: transparent;
+        border-left: none;
+        padding-left: 0;
+      }
+      .ai-message.error {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        padding: 0.55rem 0.65rem;
+      }
+      .ai-message-error-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+      .ai-inline-retry {
+        background: #fff;
+        color: #334155;
+        border: 1px solid #d0d5dd;
+        border-radius: 999px;
+        padding: 0.2rem 0.6rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 0.78rem;
+      }
+      .ai-message p {
+        margin: 0 0 0.45rem;
+      }
+      .ai-message p:last-child {
+        margin-bottom: 0;
+      }
+      .ai-message ul,
+      .ai-message ol {
+        margin: 0.25rem 0 0.55rem 1.2rem;
+        padding: 0;
+      }
+      .ai-message li {
+        margin-bottom: 0.2rem;
+      }
+      .ai-message h1,
+      .ai-message h2,
+      .ai-message h3,
+      .ai-message h4 {
+        margin: 0.2rem 0 0.45rem;
+        line-height: 1.3;
+      }
+      .ai-message h1 {
+        font-size: 1rem;
+      }
+      .ai-message h2 {
+        font-size: 0.96rem;
+      }
+      .ai-message h3,
+      .ai-message h4 {
+        font-size: 0.92rem;
+      }
+      .ai-message.typing {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-style: italic;
+        color: #475467;
+        background: transparent;
+        border-left: none;
+        margin-top: 0.5rem;
+      }
+      .typing-dots {
+        display: inline-flex;
+        gap: 0.15rem;
+      }
+      .typing-dots span {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #94a3b8;
+        display: inline-block;
+        animation: typing 1s infinite ease-in-out;
+      }
+      .typing-dots span:nth-child(2) {
+        animation-delay: 0.15s;
+      }
+      .typing-dots span:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+      @keyframes typing {
+        0%,
+        80%,
+        100% {
+          opacity: 0.3;
+          transform: translateY(0);
+        }
+        40% {
+          opacity: 1;
+          transform: translateY(-3px);
+        }
+      }
+      .composer {
+        border-top: 1px solid #e4e7ec;
+        padding-top: 0.75rem;
+        margin-top: 0.75rem;
+      }
+      .composer textarea {
+        width: 80%;
+        border: 1px solid #d0d5dd;
+        border-radius: 0.75rem;
+        min-height: 68px;
+        padding: 0.65rem 0.8rem;
+        font-family: inherit;
+        resize: none;
+      }
+      .composer-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 0.4rem;
+      }
+      .send-button {
+        background: #4f46e5;
+        color: #fff;
+        border: none;
+        border-radius: 999px;
+        padding: 0.35rem 1rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .send-button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      .retry-button {
+        background: #fff;
+        color: #334155;
+        border: 1px solid #d0d5dd;
+        border-radius: 999px;
+        padding: 0.35rem 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 0.8rem;
+      }
+      .retry-button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      .composer .hint {
+        font-size: 0.78rem;
+        color: #475467;
+        margin-top: 0.4rem;
+      }
+      .briefing-split {
+        --briefing-top: 62%;
+        display: grid;
+        grid-template-rows: var(--briefing-top) 10px minmax(120px, 1fr);
+        height: 100%;
+        min-height: 0;
+      }
+      .instructions {
+        color: #475467;
+        font-size: 0.92rem;
+        line-height: 1.45;
+        min-height: 0;
+        overflow: auto;
+      }
+      .briefing-divider {
+        position: relative;
+        cursor: ns-resize;
+        user-select: none;
+      }
+      .briefing-divider::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        height: 1px;
+        transform: translateY(-50%);
+        background: #d0d5dd;
+      }
+      .briefing-divider::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 42px;
+        height: 4px;
+        border-radius: 999px;
+        transform: translate(-50%, -50%);
+        background: #98a2b3;
+      }
+      .instructions ul {
+        padding-left: 1rem;
+        margin: 0.4rem 0 0;
+      }
+      .scratchpad {
+        min-height: 0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .scratchpad textarea {
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 0;
+        height: 100%;
+        flex: 1;
+        font-family: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+        resize: none;
+      }
+      .scratchpad-status {
+        font-size: 0.75rem;
+        color: #475467;
+        margin-top: 0.25rem;
+      }
+      .status-saving {
+        color: #b54708;
+      }
+      .status-error {
+        color: #b42318;
+      }
+      .submission-strip {
+        background: #ffffff;
+        border-radius: 1rem;
+        padding: 0.85rem 1rem;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.8rem 1.3rem;
+        border: 1px solid #e4e7ec;
+        box-shadow: 0 10px 20px rgba(15, 23, 42, 0.06);
+        position: relative;
+      }
+      .mockup-variant-controls {
+        display: none;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 0.45rem;
+        margin-bottom: 0.4rem;
+      }
+      .mockup-variant-controls.is-visible {
+        display: flex;
+      }
+      .mockup-variant-label {
+        font-size: 0.8rem;
+        color: #475467;
+        font-weight: 600;
+      }
+      .mockup-variant-arrow {
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        border: 1px solid #d0d5dd;
+        background: #fff;
+        color: #344054;
+        font-size: 0.95rem;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .mockup-variant-arrow:hover {
+        background: #f8fafc;
+      }
+      .team-status-block {
+        justify-self: start;
+      }
+      .team-answer-block {
+        justify-self: start;
+      }
+      .submission-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+      }
+      .submission-block {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+      }
+      .submission-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #475467;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      .submission-controls {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+      }
+      .submission-checkbox {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+      .submission-checkbox input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: #16a34a;
+        cursor: pointer;
+      }
+      .submission-checkbox input[type="checkbox"]:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+      }
+      .submission-controls select {
+        width: 150px;
+        padding: 0.4rem 0.6rem;
+        border-radius: 0.6rem;
+        border: 1px solid #d0d5dd;
+        background: #fff;
+      }
+      .submission-controls button {
+        border: none;
+        border-radius: 0.6rem;
+        background: #111827;
+        color: #fff;
+        padding: 0.45rem 0.85rem;
+        font-size: 0.85rem;
+        cursor: pointer;
+      }
+      .submission-controls button.secondary {
+        background: #fff;
+        color: #111827;
+        border: 1px solid #d0d5dd;
+      }
+      .submission-controls button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .submission-status {
+        display: block;
+        min-height: 1.1rem;
+        font-size: 0.8rem;
+        color: #475467;
+      }
+      .team-status-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.2rem 0.8rem;
+        font-size: 0.85rem;
+        color: #1f2937;
+      }
+      .team-status-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+      .team-status-item span {
+        font-size: 0.78rem;
+        color: #475467;
+      }
+      .team-submit-status {
+        font-size: 0.8rem;
+        color: #475467;
+      }
+      @media (max-width: 1000px) {
+        .workspace-top-strip {
+          grid-template-columns: 1fr;
+        }
+        .team-members-list {
+          grid-template-columns: 1fr;
+        }
+        .submission-strip {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="experiment-shell">
+      <aside class="workspace-nav">
+        <div id="identity-panel">
+          <p style="margin:0; opacity:0.65;">Logged in as</p>
+          <h1>{{ current_user_name | default('Participant') }}</h1>
+          <button type="button" id="instructions-open" class="overall-instructions-button" style="margin-top:0.75rem;">Overall instructions</button>
+        </div>
+        <div id="workspace-teams-section">
+          <h1>Teams</h1>
+          <ul id="workspace-buttons"></ul>
+        </div>
+      </aside>
+
+      <main class="workspace-main">
+      <div class="workspace-header">
+        <div class="workspace-title-area">
+          <p id="greeting-label" style="margin:0; font-size:1.05rem; color:#111827; font-weight:600;">Hi</p>
+          <h2 id="workspace-title"></h2>
+          <p id="workspace-summary" class="workspace-summary" style="display:none;"></p>
+        </div>
+        <div class="workspace-top-strip">
+          <div class="workspace-roles" id="workspace-roles"></div>
+          <div class="workspace-roster">
+            <div class="mockup-variant-controls" id="mockup-variant-controls">
+              <span class="mockup-variant-label" id="mockup-variant-label">Mockup 1/3</span>
+              <button type="button" class="mockup-variant-arrow" id="mockup-variant-prev" aria-label="Previous mockup">‹</button>
+              <button type="button" class="mockup-variant-arrow" id="mockup-variant-next" aria-label="Next mockup">›</button>
+            </div>
+            <div class="submission-strip">
+              <div class="submission-block">
+                <div class="submission-label">Your answer</div>
+                <div class="submission-controls">
+                  <div style="display:flex; flex-direction:column; gap:0.25rem;">
+                    <div style="display:flex; align-items:center; gap:0.6rem;">
+                      <select id="answer-select"></select>
+                      <label class="submission-checkbox">
+                        <input type="checkbox" id="answer-submit" />
+                        <span></span>
+                        <span style="font-size:0.85rem; color:#475467; margin-left:-0.35rem;">Confirm answer</span>
+                      </label>
+                    </div>
+                    <span class="submission-status" id="answer-status"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="submission-block team-status-block">
+                <div class="submission-label">Team status</div>
+                <div class="team-status-list" id="team-status-list"></div>
+              </div>
+              <div class="completion-overlay" id="completion-overlay">
+                <div>Your team has completed the task!</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <section class="workspace-panels">
+          <div class="panel" id="briefing-panel">
+            <header>
+              <div class="panel-header-row">
+                <h3 id="briefing-panel-title">Briefing & Notes</h3>
+                <button
+                  type="button"
+                  class="panel-popout-toggle"
+                  id="briefing-popout-toggle"
+                  aria-expanded="false"
+                >Expand</button>
+              </div>
+              <div class="tab-bar" role="tablist">
+                <button class="tab-button is-active" type="button" data-tab="team-briefing" id="team-briefing-tab-label">Team Briefing</button>
+                <button class="tab-button" type="button" data-tab="role-briefing" id="role-briefing-tab-label">Your Job</button>
+                <button class="tab-button" type="button" data-tab="role-clues" id="role-clues-tab-label">Your Clues</button>
+              </div>
+            </header>
+            <div class="briefing-split" id="briefing-split">
+              <div class="instructions" id="briefing-content-pane">
+                <div class="tab-panel is-active" data-tab-panel="team-briefing">
+                  <div id="workspace-team-briefing" class="team-briefing"></div>
+                </div>
+                <div class="tab-panel" data-tab-panel="role-briefing">
+                  <div id="workspace-role" style="margin-top:0.5rem;"></div>
+                </div>
+                <div class="tab-panel" data-tab-panel="role-clues">
+                  <div id="workspace-clues" style="margin-top:0.5rem;"></div>
+                </div>
+              </div>
+              <div class="briefing-divider" id="briefing-divider" aria-label="Resize briefing and notes" role="separator"></div>
+              <div class="scratchpad" id="scratchpad-pane">
+                <strong style="display:block; margin-bottom:0.35rem;">Your private notes</strong>
+                <textarea id="scratchpad-input" placeholder="Summarize clues, mark to-dos, capture observations..."></textarea>
+                <div class="scratchpad-status" id="scratchpad-status">Synced</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" id="team-messaging-panel">
+            <header>
+              <h3>Team Messaging</h3>
+            </header>
+            <div class="message-scroll" id="team-messages"></div>
+            <div class="team-typing" id="team-typing-indicator"></div>
+            <div class="reply-preview" id="team-reply-preview">
+              <div id="team-reply-text"></div>
+              <button type="button" id="team-reply-cancel">×</button>
+            </div>
+            <div class="composer">
+              <textarea
+                id="team-textarea"
+                placeholder="Share an update or request info from your teammates..."
+              ></textarea>
+              <div class="composer-actions">
+                <span class="hint" id="team-status">Ready</span>
+                <button type="button" class="send-button" id="team-send">Send</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" id="ai-assistant-panel">
+            <header>
+              <div class="ai-panel-title-row">
+                <h3 id="ai-panel-title">AI Guide</h3>
+                <span id="ai-attitude-inline" class="ai-attitude-inline"></span>
+              </div>
+            </header>
+            <div class="message-scroll" id="ai-messages"></div>
+            <div class="composer">
+              <div id="ai-attitude-composer-slot" class="ai-attitude-composer-slot"></div>
+              <textarea id="ai-textarea" placeholder="Ask the AI assistant..."></textarea>
+              <div class="composer-actions">
+                <span class="hint" id="ai-status">Ready</span>
+                <div style="display:flex; align-items:center; gap:0.4rem;">
+                  <button type="button" class="retry-button" id="ai-retry" style="display:none;">Retry last prompt</button>
+                  <button type="button" class="send-button" id="ai-send" onclick="if (window.__sendAiFromButton) { window.__sendAiFromButton(); }">Send</button>
+                </div>
+              </div>
+            </div>
+          </div>
+      </section>
+      </main>
+    </div>
+    <div class="panel-popout-backdrop" id="briefing-popout-backdrop"></div>
+    <div id="tour-overlay" class="tour-overlay" aria-hidden="true"></div>
+    <div id="tour-popover" class="tour-popover" role="dialog" aria-live="polite">
+      <h4 id="tour-title" class="tour-title"></h4>
+      <p id="tour-body" class="tour-body"></p>
+      <div id="tour-progress" class="tour-progress"></div>
+      <div class="tour-actions">
+        <div class="tour-actions-left">
+          <button type="button" class="tour-btn" id="tour-skip">Skip</button>
+        </div>
+        <div class="tour-actions-right">
+          <button type="button" class="tour-btn" id="tour-back">Back</button>
+          <button type="button" class="tour-btn primary" id="tour-next">Next</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="instructions-modal" id="overall-instructions-modal">
+      <div class="instructions-card">
+        <div class="instructions-carousel" id="instructions-carousel">
+          <div class="instructions-slide-viewport">
+            <button type="button" class="instructions-arrow" id="instructions-prev" aria-label="Previous instruction">‹</button>
+            <div class="instructions-slides" id="instructions-slides">
+              <div class="instructions-slide is-active">
+                <h3>Thank you for participating in this experiment!</h3>
+                <p><strong id="instructions-character-name">Your character's name is Participant</strong></p>
+                <p>Here is an outline of what your participation will entail:</p>
+              </div>
+              <div class="instructions-slide">You will be assigned as a member of two separate three-person teams: a museum investigation task force and an expedition planning team.</div>
+              <div class="instructions-slide">You will be asked to individually complete a task for each of your teams. The task involves solving a logic puzzle that provides part of an overall team answer. Your teammates will also complete their own tasks for each team.</div>
+              <div class="instructions-slide">Each person’s task requires information about constraints that are spread between team members. Teams must communicate with each other to share this information.</div>
+              <div class="instructions-slide">After sharing all necessary information, each team member completes their task and contributes their answer to the overall team answer.</div>
+              <div class="instructions-slide">When all team members’ answers are submitted, the team answer is evaluated for efficiency (how fast the answer was achieved) and accuracy (whether the answer is correct).</div>
+              <div class="instructions-slide">An AI assistant is available to help each team member complete their task. Some teams encourage AI use, while other teams discourage AI use. Each team member can decide how or whether to use AI.</div>
+              <div class="instructions-slide">Your AI use is private, and no one on your team will be able to see how much you used it (or did not use it).</div>
+              <div class="instructions-slide"><strong>Close this window to get started.</strong></div>
+            </div>
+            <button type="button" class="instructions-arrow" id="instructions-next" aria-label="Next instruction">›</button>
+          </div>
+          <div class="instructions-dots" id="instructions-dots" aria-label="Instruction progress"></div>
+        </div>
+        <div class="close-row">
+          <button type="button" id="instructions-close">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="experiment-toolbar" style="position:fixed; bottom:1.5rem; left:1.5rem;">
+      <a href="javascript:void(0);" class="exit-link" onclick="attemptExit()">Exit station</a>
+    </div>
+    <script>
+      const experimentData = {{ experiment_payload | tojson }};
+      const greetingLabel = document.getElementById("greeting-label");
+      if (greetingLabel) {
+        const fullName = (experimentData.current_user_name || "").trim();
+        const firstName = fullName ? fullName.split(/\s+/)[0] : "Participant";
+        greetingLabel.textContent = `Hello ${firstName}`;
+      }
+      const instructionsCharacterName = document.getElementById("instructions-character-name");
+      if (instructionsCharacterName) {
+        const fullName = (experimentData.current_user_name || "").trim() || "Participant";
+        instructionsCharacterName.textContent = `Your character's name is ${fullName}`;
+      }
+      const workspaceButtons = document.getElementById("workspace-buttons");
+      const workspaceTitle = document.getElementById("workspace-title");
+      const workspaceSummary = document.getElementById("workspace-summary");
+      const workspaceSummaryNotes = document.getElementById("workspace-summary-notes");
+      const aiAttitudeInline = document.getElementById("ai-attitude-inline");
+      const aiAssistantPanel = document.getElementById("ai-assistant-panel");
+      const aiAttitudeComposerSlot = document.getElementById("ai-attitude-composer-slot");
+      const mockupVariantControls = document.getElementById("mockup-variant-controls");
+      const mockupVariantLabel = document.getElementById("mockup-variant-label");
+      const mockupVariantPrev = document.getElementById("mockup-variant-prev");
+      const mockupVariantNext = document.getElementById("mockup-variant-next");
+      const workspaceInstructions = document.getElementById("workspace-instructions");
+      const workspaceTeamBriefing = document.getElementById("workspace-team-briefing");
+      const workspaceRole = document.getElementById("workspace-role");
+      const workspaceClues = document.getElementById("workspace-clues");
+      const tabButtons = Array.from(document.querySelectorAll(".tab-button"));
+      const tabPanels = Array.from(document.querySelectorAll(".tab-panel"));
+      const briefingPanelTitle = document.getElementById("briefing-panel-title");
+      const teamBriefingTabLabel = document.getElementById("team-briefing-tab-label");
+      const roleCluesTabLabel = document.getElementById("role-clues-tab-label");
+      const completionOverlay = document.getElementById("completion-overlay");
+      const instructionsOpen = document.getElementById("instructions-open");
+      const tourOverlay = document.getElementById("tour-overlay");
+      const tourPopover = document.getElementById("tour-popover");
+      const tourTitle = document.getElementById("tour-title");
+      const tourBody = document.getElementById("tour-body");
+      const tourProgress = document.getElementById("tour-progress");
+      const tourBack = document.getElementById("tour-back");
+      const tourNext = document.getElementById("tour-next");
+      const tourSkip = document.getElementById("tour-skip");
+      const aiMessages = document.getElementById("ai-messages");
+      const teamMessages = document.getElementById("team-messages");
+      const aiPanelTitle = document.getElementById("ai-panel-title");
+      const aiTextarea = document.getElementById("ai-textarea");
+      const aiSendButton = document.getElementById("ai-send");
+      const aiRetryButton = document.getElementById("ai-retry");
+      const aiStatus = document.getElementById("ai-status");
+      const teamTextarea = document.getElementById("team-textarea");
+      const teamSendButton = document.getElementById("team-send");
+      const teamStatus = document.getElementById("team-status");
+      const teamTypingIndicator = document.getElementById("team-typing-indicator");
+      const teamReplyPreview = document.getElementById("team-reply-preview");
+      const teamReplyText = document.getElementById("team-reply-text");
+      const teamReplyCancel = document.getElementById("team-reply-cancel");
+      const answerSelect = document.getElementById("answer-select");
+      const answerSubmit = document.getElementById("answer-submit");
+      const answerStatus = document.getElementById("answer-status");
+      const teamStatusList = document.getElementById("team-status-list");
+      const scratchpadInput = document.getElementById("scratchpad-input");
+      const scratchpadStatus = document.getElementById("scratchpad-status");
+      const workspaceRolesContainer = document.getElementById("workspace-roles");
+      const briefingSplit = document.getElementById("briefing-split");
+      const briefingDivider = document.getElementById("briefing-divider");
+      const briefingPanel = document.getElementById("briefing-panel");
+      const briefingPopoutToggle = document.getElementById("briefing-popout-toggle");
+      const briefingPopoutBackdrop = document.getElementById("briefing-popout-backdrop");
+
+      const SCRATCHPAD_URL = "{{ scratchpad_save_url }}";
+      const EXIT_URL = "{{ experiment_logout_url }}";
+      const STATION_URL = "{{ experiment_station_url }}";
+      const AI_URL = "{{ experiment_ai_url }}";
+      const TEAM_URL = "{{ experiment_team_url }}";
+      const TEAM_HISTORY_URL = "{{ url('experiment_team_history') }}";
+      const TEAM_TYPING_URL = "{{ url('experiment_team_typing') }}";
+      const SUBMISSION_URL = "{{ url('experiment_submission') }}";
+      const TEAM_REACTION_URL = "{{ url('experiment_team_reaction') }}";
+      const WORKSPACE_SWITCH_URL = "{{ url('experiment_workspace_switch') }}";
+      const HEALTH_URL = "/health";
+      const CSRF_TOKEN = "{{ csrf_token }}";
+      const IS_MOCKUP = {% if mockup_mode %}true{% else %}false{% endif %};
+      const MOCKUP_VARIANTS = ["inline_badge", "panel_background", "badge_above_input"];
+      let mockupVariantIndex = 0;
+
+      function getCsrfToken() {
+        const cookie = document.cookie
+          .split("; ")
+          .find((row) => row.startsWith("csrftoken="));
+        if (cookie) {
+          return decodeURIComponent(cookie.split("=")[1]);
+        }
+        return CSRF_TOKEN;
+      }
+
+      const workspaces = new Map(
+        experimentData.workspaces.map((workspace) => [workspace.key, workspace])
+      );
+      const scratchpadState = new Map(
+        Object.entries(experimentData.scratchpads || {})
+      );
+
+      const batchId = experimentData.batch_id || "default";
+      const activeWorkspaceStorageKey = `experiment_active_${batchId}_${experimentData.current_user_name || "user"}`;
+      const instructionsStorageKey = `experiment_instructions_seen_${batchId}_${experimentData.current_user_name || "user"}`;
+      const instructionsSessionKey = `experiment_instructions_session_${batchId}_${experimentData.current_user_name || "user"}`;
+      let tourStepIndex = 0;
+      let tourHighlightedNode = null;
+      let activeWorkspaceKey = experimentData.workspaces[0]?.key;
+      const storedWorkspaceKey = localStorage.getItem(activeWorkspaceStorageKey);
+      if (storedWorkspaceKey && workspaces.has(storedWorkspaceKey)) {
+        activeWorkspaceKey = storedWorkspaceKey;
+      }
+      const tourSteps = [
+        {
+          selector: "#identity-panel",
+          centered: true,
+          title: "Welcome",
+          body_html: `Thank you for completing the pre-task survey questions. Now to get started with the activity! Throughout the activity, your assigned character is <strong>${experimentData.current_user_name || "Participant"}</strong>.\n\nThis walkthrough will give you an outline of what your participation will entail, and can be reopened at any time throughout the activity.`,
+        },
+        {
+          selector: "#workspace-teams-section",
+          title: "Switch Teams",
+          body_html: "You have been assigned as a member of two separate three-person teams: a <strong>Museum Investigation Team</strong>, and a <strong>Group Expedition Planning Team</strong>.\n\nYou will complete one logic task in each of two teams, then coordinate with teammates to produce the team outcome.\n\nUse these buttons to switch between your Museum Investigation and Group Expedition Planning teams at any time.",
+          demo_switch: true,
+        },
+        {
+          selector: "#workspace-roles",
+          title: "Team Members",
+          body: "This box shows who is in the current team and each person’s role. Each role has a unique task which will become part of the overall team answer.",
+        },
+        {
+          selector: "#team-briefing-tab-label",
+          title: "Team Briefing Tab",
+          activate_tab: "team-briefing",
+          body: "Start here for overall team instructions and what each team member’s role entails.",
+        },
+        {
+          selector: "#role-briefing-tab-label",
+          title: "Your Job Tab",
+          activate_tab: "role-briefing",
+          body: "This tab contains the full context and details for your individual role.",
+        },
+        {
+          selector: "#role-clues-tab-label",
+          title: "Provided Clues/Constraints Tab",
+          activate_tab: "role-clues",
+          body: "Critical information for solving each puzzle is distributed across teammates and shown here. You must request and share information with your teammates to solve correctly.",
+        },
+        {
+          selector: "#scratchpad-pane",
+          title: "Private Notes",
+          body: "The private notes box can be used to keep track of clues, write notes, etc. and will not be shared with any of your teammates.",
+        },
+        {
+          selector: "#team-messaging-panel",
+          title: "Team Messaging",
+          body: "The Team Messaging panel allows you to communicate in real time with your team. If you are in one team and someone sends a message in your other team, you will see an unread message bubble on that team button in the sidebar. After sharing all necessary information, each team member completes their task.",
+        },
+        {
+          selector: "#ai-assistant-panel",
+          title: "AI Assistant",
+          body: "An AI assistant is available to help each person complete their task. Team practices regarding AI use are determined at a team level. Some teams have accepted practices that encourage AI use, others discourage AI use, and others are neutral. Each member can determine how or whether to use AI, and your teammates will not be informed about your activity with the assistant.",
+        },
+        {
+          selector: ".submission-strip",
+          title: "Submit Your Answer",
+          body: "After solving your puzzle, select your answer from the dropdown and check Confirm answer. Once all 3 members have been submitted, the answer bar will indicate that the team has completed the puzzle, and you will not be able to change your answers. If you want to check answers with your teammates, make sure to do so before confirming your answers.",
+        },
+        {
+          selector: null,
+          centered: true,
+          title: "Finish",
+          body: "Once both of your teams have completed the puzzle, your task will be completed and you will automatically be taken to the post-survey. Once it has been answered, your participation in the experiment will be complete.\n\nNow, click done to get started with the activity!",
+        },
+      ];
+
+      function clearTourHighlight() {
+        if (tourHighlightedNode) {
+          tourHighlightedNode.classList.remove("tour-highlight");
+          tourHighlightedNode = null;
+        }
+      }
+
+      let switchTeamsDemoTimer = null;
+      let switchTeamsDemoOriginalWorkspace = null;
+      function stopSwitchTeamsDemo() {
+        if (switchTeamsDemoTimer) {
+          clearInterval(switchTeamsDemoTimer);
+          switchTeamsDemoTimer = null;
+        }
+        const buttons = workspaceButtons
+          ? Array.from(workspaceButtons.querySelectorAll("button"))
+          : [];
+        buttons.forEach((button) => {
+          button.classList.remove("tour-demo-target", "tour-demo-click");
+        });
+        if (
+          switchTeamsDemoOriginalWorkspace &&
+          activeWorkspaceKey !== switchTeamsDemoOriginalWorkspace &&
+          workspaces.has(switchTeamsDemoOriginalWorkspace)
+        ) {
+          activeWorkspaceKey = switchTeamsDemoOriginalWorkspace;
+          renderWorkspace();
+        }
+        switchTeamsDemoOriginalWorkspace = null;
+      }
+
+      function startSwitchTeamsDemo() {
+        stopSwitchTeamsDemo();
+        switchTeamsDemoOriginalWorkspace = activeWorkspaceKey;
+        const buttons = workspaceButtons
+          ? Array.from(workspaceButtons.querySelectorAll("button"))
+          : [];
+        const workspaceKeys = Array.from(workspaces.keys());
+        if (buttons.length < 2 || workspaceKeys.length < 2) {
+          return;
+        }
+        let index = Math.max(0, workspaceKeys.indexOf(activeWorkspaceKey));
+
+        // Show current team first, then switch more slowly for a gentler demo.
+        buttons.forEach((button) => {
+          button.classList.remove("tour-demo-target", "tour-demo-click");
+        });
+        if (buttons[index]) {
+          buttons[index].classList.add("tour-demo-target");
+        }
+
+        const tick = () => {
+          index = (index + 1) % buttons.length;
+          buttons.forEach((button) => {
+            button.classList.remove("tour-demo-target", "tour-demo-click");
+          });
+          const target = buttons[index];
+          target.classList.add("tour-demo-target", "tour-demo-click");
+          setTimeout(() => target.classList.remove("tour-demo-click"), 240);
+          const targetWorkspaceKey = workspaceKeys[index % workspaceKeys.length];
+          if (targetWorkspaceKey && workspaces.has(targetWorkspaceKey)) {
+            activeWorkspaceKey = targetWorkspaceKey;
+            renderWorkspace();
+          }
+        };
+        switchTeamsDemoTimer = setInterval(tick, 2250);
+      }
+
+      function positionTourPopover(target) {
+        if (!tourPopover) {
+          return;
+        }
+        if (!target) {
+          const popRect = tourPopover.getBoundingClientRect();
+          const top = Math.max(12, (window.innerHeight - popRect.height) / 2);
+          const left = Math.max(12, (window.innerWidth - popRect.width) / 2);
+          tourPopover.style.top = `${top}px`;
+          tourPopover.style.left = `${left}px`;
+          return;
+        }
+        const margin = 12;
+        const rect = target.getBoundingClientRect();
+        const popRect = tourPopover.getBoundingClientRect();
+
+        // Prefer placing to the side of the highlighted panel so we don't cover it.
+        const rightSpace = window.innerWidth - rect.right - margin;
+        const leftSpace = rect.left - margin;
+        let top = rect.top + Math.max(0, (rect.height - popRect.height) / 2);
+        let left;
+
+        if (rightSpace >= popRect.width) {
+          left = rect.right + margin;
+        } else if (leftSpace >= popRect.width) {
+          left = rect.left - popRect.width - margin;
+        } else {
+          // Fallback to above/below when side placement is not possible.
+          top = rect.bottom + margin;
+          left = rect.left + Math.max(0, (rect.width - popRect.width) / 2);
+          if (top + popRect.height > window.innerHeight - margin) {
+            top = rect.top - popRect.height - margin;
+          }
+        }
+
+        top = Math.max(margin, Math.min(top, window.innerHeight - popRect.height - margin));
+        left = Math.max(margin, Math.min(left, window.innerWidth - popRect.width - margin));
+        tourPopover.style.top = `${top}px`;
+        tourPopover.style.left = `${left}px`;
+      }
+
+      function renderTourStep(index) {
+        if (!tourPopover || !tourOverlay || !tourTitle || !tourBody || !tourProgress) {
+          return;
+        }
+        tourStepIndex = Math.max(0, Math.min(index, tourSteps.length - 1));
+        const step = tourSteps[tourStepIndex];
+        if (step.activate_tab) {
+          setActiveTab(step.activate_tab);
+        }
+        let target = null;
+        if (step.selector) {
+          target = document.querySelector(step.selector);
+          if (!target) {
+            return;
+          }
+        }
+        if (target) {
+          target.scrollIntoView({behavior: "smooth", block: "center", inline: "nearest"});
+        }
+        clearTourHighlight();
+        if (target) {
+          target.classList.add("tour-highlight");
+          tourHighlightedNode = target;
+        }
+
+        if (step.demo_switch) {
+          startSwitchTeamsDemo();
+        } else {
+          stopSwitchTeamsDemo();
+        }
+
+        tourTitle.textContent = step.title;
+        if (step.body_html) {
+          tourBody.innerHTML = step.body_html;
+        } else {
+          tourBody.textContent = step.body;
+        }
+        tourProgress.innerHTML = "";
+        tourSteps.forEach((_, idx) => {
+          const dot = document.createElement("span");
+          dot.className = "tour-progress-dot";
+          if (idx === tourStepIndex) {
+            dot.classList.add("is-active");
+          }
+          tourProgress.appendChild(dot);
+        });
+
+        if (tourBack) {
+          tourBack.disabled = tourStepIndex === 0;
+        }
+        if (tourSkip) {
+          const firstTimeRun = !localStorage.getItem(instructionsStorageKey);
+          tourSkip.style.display = firstTimeRun ? "none" : "";
+          tourSkip.disabled = firstTimeRun;
+        }
+        if (tourNext) {
+          tourNext.textContent = tourStepIndex === tourSteps.length - 1 ? "Done" : "Next";
+        }
+        requestAnimationFrame(() => positionTourPopover(step.centered ? null : target));
+      }
+
+      function closeTour(markSeen = true) {
+        stopSwitchTeamsDemo();
+        clearTourHighlight();
+        if (tourOverlay) {
+          tourOverlay.classList.remove("is-open");
+        }
+        if (tourPopover) {
+          tourPopover.classList.remove("is-open");
+        }
+        if (markSeen) {
+          localStorage.setItem(instructionsStorageKey, "seen");
+          sessionStorage.setItem(instructionsSessionKey, "seen");
+        }
+        if (instructionsOpen) {
+          instructionsOpen.classList.add("pulse");
+          window.setTimeout(() => {
+            instructionsOpen.classList.remove("pulse");
+          }, 2600);
+        }
+      }
+
+      function openTour() {
+        if (!tourOverlay || !tourPopover) {
+          return;
+        }
+        tourOverlay.classList.add("is-open");
+        tourPopover.classList.add("is-open");
+        renderTourStep(0);
+      }
+      let saveTimer = null;
+      let typingTimer = null;
+      let typingActive = false;
+      let lastTypingPing = 0;
+      let replyTarget = null;
+      let lastAiPrompt = "";
+      const lastMessageFingerprints = new Map();
+      const submissionPending = new Map();
+      const emojiChoices = ["👍", "👎", "❤️", "😂", "😮", "😢", "‼️"];
+      const splitStorageKey = `experiment_briefing_split_${batchId}_${experimentData.current_user_name || "user"}`;
+
+      function getBriefingSplitBounds() {
+        if (!briefingSplit) {
+          return {min: 35, max: 80};
+        }
+        const rect = briefingSplit.getBoundingClientRect();
+        const height = rect.height || 1;
+        // Keep enough room for tabs/content above and notes/textarea/status below.
+        const minTopPx = 170;
+        const minBottomPx = 190;
+        const min = (minTopPx / height) * 100;
+        const max = 100 - (minBottomPx / height) * 100;
+        if (max <= min) {
+          return {min: 50, max: 50};
+        }
+        return {min: Math.max(20, min), max: Math.min(85, max)};
+      }
+
+      function setBriefingSplit(percent) {
+        if (!briefingSplit) {
+          return;
+        }
+        const {min, max} = getBriefingSplitBounds();
+        const clamped = Math.max(min, Math.min(max, percent));
+        briefingSplit.style.setProperty("--briefing-top", `${clamped}%`);
+      }
+
+      function initializeBriefingSplit() {
+        if (!briefingSplit || !briefingDivider) {
+          return;
+        }
+
+        const saved = Number(localStorage.getItem(splitStorageKey));
+        if (!Number.isNaN(saved) && saved > 0) {
+          setBriefingSplit(saved);
+        } else {
+          setBriefingSplit(62);
+        }
+
+        const onMouseMove = (event) => {
+          const rect = briefingSplit.getBoundingClientRect();
+          if (!rect.height) {
+            return;
+          }
+          const next = ((event.clientY - rect.top) / rect.height) * 100;
+          setBriefingSplit(next);
+        };
+
+        const onMouseUp = () => {
+          document.removeEventListener("mousemove", onMouseMove);
+          document.removeEventListener("mouseup", onMouseUp);
+          const current = briefingSplit.style.getPropertyValue("--briefing-top");
+          const value = Number(current.replace("%", ""));
+          if (!Number.isNaN(value)) {
+            localStorage.setItem(splitStorageKey, String(value));
+          }
+        };
+
+        briefingDivider.addEventListener("mousedown", (event) => {
+          event.preventDefault();
+          document.addEventListener("mousemove", onMouseMove);
+          document.addEventListener("mouseup", onMouseUp);
+        });
+
+        window.addEventListener("resize", () => {
+          const current = briefingSplit.style.getPropertyValue("--briefing-top");
+          const value = Number(current.replace("%", ""));
+          if (!Number.isNaN(value)) {
+            setBriefingSplit(value);
+          }
+        });
+      }
+
+      function setBriefingPopout(isOpen) {
+        if (!briefingPanel) {
+          return;
+        }
+        briefingPanel.classList.toggle("is-popout", isOpen);
+        if (briefingPopoutBackdrop) {
+          briefingPopoutBackdrop.classList.toggle("is-open", isOpen);
+        }
+        if (briefingPopoutToggle) {
+          briefingPopoutToggle.textContent = isOpen ? "Close" : "Expand";
+          briefingPopoutToggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        }
+      }
+
+      function unreadStorageKey(workspaceKey) {
+        return `experiment_unread_${batchId}_${workspaceKey}`;
+      }
+
+      function getLastReadId(workspaceKey) {
+        const stored = localStorage.getItem(unreadStorageKey(workspaceKey));
+        return stored ? Number(stored) : 0;
+      }
+
+      function setLastReadId(workspaceKey, messageId) {
+        if (!messageId) {
+          return;
+        }
+        localStorage.setItem(unreadStorageKey(workspaceKey), String(messageId));
+      }
+
+      function latestMessageId(messages) {
+        if (!messages || messages.length === 0) {
+          return 0;
+        }
+        return messages.reduce((maxId, msg) => Math.max(maxId, msg.id || 0), 0);
+      }
+
+      function unreadCount(workspace) {
+        const lastRead = getLastReadId(workspace.key);
+        return (workspace.team_messages || []).filter((msg) => (msg.id || 0) > lastRead)
+          .length;
+      }
+
+      function renderButtons() {
+        workspaceButtons.innerHTML = "";
+        for (const workspace of workspaces.values()) {
+          const li = document.createElement("li");
+          const button = document.createElement("button");
+          button.type = "button";
+          const label = document.createElement("span");
+          label.className = "button-label";
+          label.textContent = `${workspace.case_name}`;
+          button.appendChild(label);
+          const count = unreadCount(workspace);
+          if (count > 0) {
+            const badge = document.createElement("span");
+            badge.className = "unread-badge";
+            badge.textContent = count;
+            button.appendChild(badge);
+          }
+          if (workspace.key === activeWorkspaceKey) {
+            button.classList.add("active");
+          }
+          button.addEventListener("click", () => {
+            if (workspace.key !== activeWorkspaceKey) {
+              const previousWorkspaceKey = activeWorkspaceKey;
+              sendTypingStatus(false, activeWorkspaceKey);
+              if (typingTimer) {
+                clearTimeout(typingTimer);
+                typingTimer = null;
+              }
+              typingActive = false;
+              activeWorkspaceKey = workspace.key;
+              localStorage.setItem(activeWorkspaceStorageKey, activeWorkspaceKey);
+              renderWorkspace();
+              logWorkspaceSwitch(previousWorkspaceKey, activeWorkspaceKey);
+              refreshTeamHistory(activeWorkspaceKey);
+              refreshTeamTyping(activeWorkspaceKey);
+              refreshSubmission(activeWorkspaceKey);
+            }
+          });
+          li.appendChild(button);
+          workspaceButtons.appendChild(li);
+        }
+      }
+
+      function renderMessageList(container, messages, roleLookup = new Map()) {
+        container.innerHTML = "";
+        messages.forEach((msg) => {
+          const block = document.createElement("div");
+          block.className = "message-block";
+          block.dataset.messageId = msg.id;
+          const isUser = msg.author === experimentData.current_user_name;
+          block.classList.add(isUser ? "message-right" : "message-left");
+
+          const meta = document.createElement("div");
+          meta.className = "message-meta";
+          meta.textContent = `${msg.author} • ${msg.time}`;
+          block.appendChild(meta);
+
+          const bubble = document.createElement("div");
+          bubble.className = "message";
+          if (isUser) {
+            bubble.classList.add("message-outgoing");
+          }
+          if (msg.reply_to) {
+            const replyPreview = document.createElement("div");
+            replyPreview.className = "message-reply-preview";
+            const snippet = truncateText(msg.reply_to.body || "", 70);
+            replyPreview.textContent = `Replying to ${msg.reply_to.author}: ${snippet}`;
+            if (msg.reply_to.id) {
+              replyPreview.dataset.replyTarget = String(msg.reply_to.id);
+            }
+            block.appendChild(replyPreview);
+          }
+          const bubbleColor = msg.color ? hexToRgba(msg.color, 0.18) : "#f4f6fb";
+          bubble.style.background = bubbleColor;
+          const body = document.createElement("p");
+          body.style.margin = "0";
+          body.style.fontSize = "0.9rem";
+          body.textContent = msg.body;
+          bubble.appendChild(body);
+
+          const bubbleWrap = document.createElement("div");
+          bubbleWrap.className = "message-bubble-wrap";
+          bubbleWrap.appendChild(bubble);
+
+          const toolbar = document.createElement("div");
+          toolbar.className = "message-toolbar";
+          emojiChoices.forEach((emoji) => {
+            const emojiButton = document.createElement("button");
+            emojiButton.type = "button";
+            emojiButton.textContent = emoji;
+            emojiButton.dataset.action = "react";
+            emojiButton.dataset.messageId = msg.id;
+            emojiButton.dataset.emoji = emoji;
+            toolbar.appendChild(emojiButton);
+          });
+          const replyButton = document.createElement("button");
+          replyButton.type = "button";
+          replyButton.className = "reply-pill";
+          replyButton.textContent = "Reply";
+          replyButton.dataset.action = "reply";
+          replyButton.dataset.messageId = msg.id;
+          toolbar.appendChild(replyButton);
+
+          if (!isUser) {
+            const row = document.createElement("div");
+            row.className = "message-row";
+            const roleInfo = roleLookup.get(msg.author);
+            if (roleInfo) {
+              if (roleInfo.avatar) {
+                const img = document.createElement("img");
+                img.src = roleInfo.avatar;
+                img.alt = roleInfo.name || "Avatar";
+                img.className = "message-avatar";
+                row.appendChild(img);
+              } else {
+                const avatar = document.createElement("div");
+                avatar.className = "message-avatar";
+                avatar.style.background = roleInfo.color || "#475467";
+                avatar.textContent = roleInfo.icon || roleInfo.name?.charAt(0) || "";
+                row.appendChild(avatar);
+              }
+            }
+            row.appendChild(bubbleWrap);
+            row.appendChild(toolbar);
+            block.appendChild(row);
+          } else {
+            const row = document.createElement("div");
+            row.className = "message-row";
+            row.appendChild(bubbleWrap);
+            row.appendChild(toolbar);
+            block.appendChild(row);
+          }
+          if (Array.isArray(msg.reactions) && msg.reactions.length > 0) {
+            const reactionRow = document.createElement("div");
+            reactionRow.className = "message-reactions";
+            msg.reactions.forEach((reaction) => {
+              const chip = document.createElement("span");
+              chip.className = "message-reaction-chip";
+              chip.textContent = `${reaction.emoji} ${reaction.count}`;
+              reactionRow.appendChild(chip);
+            });
+            bubbleWrap.appendChild(reactionRow);
+          }
+          container.appendChild(block);
+        });
+      }
+
+      function truncateText(text, maxLength) {
+        if (!text) {
+          return "";
+        }
+        return text.length > maxLength ? `${text.slice(0, maxLength)}…` : text;
+      }
+
+      function messageFingerprint(messages) {
+        if (!messages || messages.length === 0) {
+          return "";
+        }
+        return messages
+          .map((msg) => {
+            const reactions = Array.isArray(msg.reactions)
+              ? msg.reactions
+                  .map((reaction) => `${reaction.emoji}${reaction.count}`)
+                  .sort()
+                  .join("")
+              : "";
+            const replyTo = msg.reply_to ? msg.reply_to.id || "" : "";
+            return `${msg.id}:${reactions}:${replyTo}`;
+          })
+          .join("|");
+      }
+
+      function setReplyTarget(message) {
+        replyTarget = message;
+        if (teamReplyPreview && teamReplyText) {
+          const snippet = truncateText(message.body || "", 80);
+          teamReplyText.innerHTML = `<strong>Replying to ${message.author}</strong>: ${snippet}`;
+          teamReplyPreview.style.display = "flex";
+        }
+        if (teamTextarea) {
+          teamTextarea.focus();
+          teamTextarea.setSelectionRange(teamTextarea.value.length, teamTextarea.value.length);
+        }
+      }
+
+      function clearReplyTarget() {
+        replyTarget = null;
+        if (teamReplyPreview) {
+          teamReplyPreview.style.display = "none";
+        }
+      }
+
+      function renderInstructions(listEl, instructions) {
+        listEl.innerHTML = "";
+        instructions.forEach((item) => {
+          const li = document.createElement("li");
+          li.textContent = item;
+          listEl.appendChild(li);
+        });
+      }
+
+      function renderAIHistory(history, workspace) {
+        aiMessages.innerHTML = "";
+        const hasHistory = history && history.length > 0;
+        if (!hasHistory && !workspace?.ai_typing && !workspace?.ai_error_message) {
+          const empty = document.createElement("p");
+          empty.style.color = "#94a3b8";
+          empty.textContent = "No messages yet. Ask the assistant anything about this case.";
+          aiMessages.appendChild(empty);
+          aiMessages.scrollTop = aiMessages.scrollHeight;
+          return;
+        }
+        if (hasHistory) {
+          history.forEach((entry) => {
+            if (!entry.content) {
+              return;
+            }
+            const bubble = document.createElement("div");
+            bubble.className = `ai-message ${entry.role === "assistant" ? "assistant" : "user"}`;
+            bubble.innerHTML = formatAiContent(entry.content);
+            aiMessages.appendChild(bubble);
+          });
+        }
+        if (workspace?.ai_typing) {
+          const typingBubble = document.createElement("div");
+          typingBubble.className = "ai-message typing";
+          const label = document.createElement("span");
+          label.textContent = "AI assistant is thinking";
+          const dots = document.createElement("span");
+          dots.className = "typing-dots";
+          dots.innerHTML = "<span></span><span></span><span></span>";
+          typingBubble.append(label, dots);
+          aiMessages.appendChild(typingBubble);
+        }
+        if (workspace?.ai_error_message) {
+          const errorBubble = document.createElement("div");
+          errorBubble.className = "ai-message assistant error";
+          const row = document.createElement("div");
+          row.className = "ai-message-error-row";
+          const text = document.createElement("span");
+          text.textContent = workspace.ai_error_message;
+          const retry = document.createElement("button");
+          retry.type = "button";
+          retry.className = "ai-inline-retry";
+          retry.textContent = "Retry last prompt";
+          retry.addEventListener("click", () => {
+            if (lastAiPrompt) {
+              sendAiMessage(lastAiPrompt);
+            }
+          });
+          row.append(text, retry);
+          errorBubble.appendChild(row);
+          aiMessages.appendChild(errorBubble);
+        }
+        aiMessages.scrollTop = aiMessages.scrollHeight;
+      }
+
+      function formatAiContent(text) {
+        const escaped = text
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+        const formatInline = (input) =>
+          input
+            .replace(/`([^`]+)`/g, "<code>$1</code>")
+            .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+            .replace(/\*([^*]+)\*/g, "<em>$1</em>")
+            .replace(/__([^_]+)__/g, "<strong>$1</strong>")
+            .replace(/_([^_]+)_/g, "<em>$1</em>");
+        const lines = escaped.split(/\r?\n/);
+        const parts = [];
+        let listBuffer = [];
+        let listType = null;
+        let paragraphBuffer = [];
+
+        const flushList = () => {
+          if (!listBuffer.length) {
+            return;
+          }
+          const tag = listType === "ol" ? "ol" : "ul";
+          const items = listBuffer.map((item) => `<li>${formatInline(item)}</li>`).join("");
+          parts.push(`<${tag}>${items}</${tag}>`);
+          listBuffer = [];
+          listType = null;
+        };
+
+        const flushParagraph = () => {
+          if (!paragraphBuffer.length) {
+            return;
+          }
+          const content = paragraphBuffer.map((line) => formatInline(line)).join("<br>");
+          parts.push(`<p>${content}</p>`);
+          paragraphBuffer = [];
+        };
+
+        lines.forEach((rawLine) => {
+          const line = rawLine.trimEnd();
+          if (!line.trim()) {
+            flushList();
+            flushParagraph();
+            return;
+          }
+          const headingMatch = line.match(/^(#{1,4})\s+(.*)$/);
+          const unorderedMatch = line.match(/^[-*]\s*(.*)$/);
+          const orderedMatch = line.match(/^\d+\.\s+(.*)$/);
+          if (headingMatch) {
+            flushList();
+            flushParagraph();
+            const level = Math.min(4, headingMatch[1].length);
+            parts.push(`<h${level}>${formatInline(headingMatch[2])}</h${level}>`);
+            return;
+          }
+          if (unorderedMatch) {
+            flushParagraph();
+            if (listType && listType !== "ul") {
+              flushList();
+            }
+            listType = "ul";
+            listBuffer.push(unorderedMatch[1]);
+            return;
+          }
+          if (orderedMatch) {
+            flushParagraph();
+            if (listType && listType !== "ol") {
+              flushList();
+            }
+            listType = "ol";
+            listBuffer.push(orderedMatch[1]);
+            return;
+          }
+          flushList();
+          paragraphBuffer.push(line);
+        });
+
+        flushList();
+        flushParagraph();
+        return parts.join("");
+      }
+
+      function setActiveTab(tabKey) {
+        tabButtons.forEach((button) => {
+          button.classList.toggle("is-active", button.dataset.tab === tabKey);
+        });
+        tabPanels.forEach((panel) => {
+          panel.classList.toggle("is-active", panel.dataset.tabPanel === tabKey);
+        });
+      }
+
+      tabButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          setActiveTab(button.dataset.tab);
+        });
+      });
+
+      function formatMultiline(text) {
+        return text.trim().replace(/\n/g, "<br>");
+      }
+
+      function splitBriefing(text) {
+        if (!text) {
+          return { role: "", clues: "" };
+        }
+        const lines = text.split(/\n/);
+        const splitIndex = lines.findIndex((line) =>
+          /(clues|constraints)/i.test(line)
+        );
+        if (splitIndex === -1) {
+          return { role: text, clues: "" };
+        }
+        return {
+          role: lines.slice(0, splitIndex).join("\n"),
+          clues: lines.slice(splitIndex).join("\n"),
+        };
+      }
+
+      function applyMockupVariant(attitude, stanceText, stanceClass) {
+        if (!aiAttitudeInline || !aiAssistantPanel || !aiAttitudeComposerSlot) {
+          return;
+        }
+        aiAssistantPanel.classList.remove(
+          "ai-norm-panel-pro",
+          "ai-norm-panel-anti",
+          "ai-norm-panel-neutral"
+        );
+        aiAttitudeComposerSlot.classList.remove("is-visible");
+        aiAttitudeComposerSlot.innerHTML = "";
+        aiAttitudeInline.classList.remove("is-plain");
+        aiAttitudeInline.className = `ai-attitude-inline ${stanceClass}`;
+        aiAttitudeInline.textContent = `Team Practice: AI use ${stanceText}`;
+
+        const titleRow = document.querySelector(".ai-panel-title-row");
+        if (titleRow && aiAttitudeInline.parentElement !== titleRow) {
+          titleRow.appendChild(aiAttitudeInline);
+        }
+
+        if (!IS_MOCKUP) {
+          return;
+        }
+
+        const current = MOCKUP_VARIANTS[mockupVariantIndex] || MOCKUP_VARIANTS[0];
+        if (mockupVariantLabel) {
+          mockupVariantLabel.textContent = `Mockup ${mockupVariantIndex + 1}/${MOCKUP_VARIANTS.length}`;
+        }
+
+        if (current === "panel_background") {
+          aiAttitudeInline.classList.add("is-plain");
+          if (attitude === "pro") {
+            aiAssistantPanel.classList.add("ai-norm-panel-pro");
+          } else if (attitude === "anti") {
+            aiAssistantPanel.classList.add("ai-norm-panel-anti");
+          } else {
+            aiAssistantPanel.classList.add("ai-norm-panel-neutral");
+          }
+          return;
+        }
+
+        if (current === "badge_above_input") {
+          aiAttitudeComposerSlot.classList.add("is-visible");
+          aiAttitudeComposerSlot.appendChild(aiAttitudeInline);
+        }
+      }
+
+      function renderWorkspace() {
+        const workspace = workspaces.get(activeWorkspaceKey);
+        if (!workspace) {
+          return;
+        }
+        clearReplyTarget();
+        renderButtons();
+        workspaceTitle.textContent = workspace.case_name;
+        workspaceSummary.textContent = workspace.summary;
+        if (workspaceSummaryNotes) {
+          workspaceSummaryNotes.textContent = workspace.summary;
+        }
+        const attitude = (workspace.ai_attitude || "").toLowerCase();
+        let stance = "is neither encouraged nor discouraged";
+        let stanceClass = "ai-attitude-neutral";
+        if (attitude === "pro") {
+          stance = "is encouraged";
+          stanceClass = "ai-attitude-pro";
+        } else if (attitude === "anti") {
+          stance = "is discouraged";
+          stanceClass = "ai-attitude-anti";
+        }
+        if (briefingPanelTitle) {
+          briefingPanelTitle.textContent = workspace.panel_title || "Briefing & Notes";
+        }
+        if (teamBriefingTabLabel) {
+          teamBriefingTabLabel.textContent = workspace.team_tab_label || "Team briefing";
+        }
+        if (roleCluesTabLabel) {
+          roleCluesTabLabel.textContent = workspace.clues_tab_label || "Your Clues";
+        }
+        aiPanelTitle.textContent = workspace.ai_panel_title;
+        if (aiAttitudeInline) {
+          applyMockupVariant(attitude, stance, stanceClass);
+        }
+
+        renderAIHistory(workspace.ai_history || [], workspace);
+        renderTeamMessages(workspace);
+        renderTeamTyping(workspace.typing || []);
+        renderSubmission(workspace);
+        if (workspaceTeamBriefing) {
+          if (workspace.team_briefing_html) {
+            workspaceTeamBriefing.innerHTML = workspace.team_briefing_html;
+          } else {
+            const summaryText = workspace.summary || "";
+            const instructionItems = (workspace.instructions || [])
+              .map((item) => `<li>${item}</li>`)
+              .join("");
+            workspaceTeamBriefing.innerHTML = `
+              ${summaryText ? `<p>${summaryText}</p>` : ""}
+              ${instructionItems ? `<ul>${instructionItems}</ul>` : ""}
+            `;
+          }
+        }
+        const briefingContent = workspace.user_briefing || "";
+        const briefingParts = splitBriefing(briefingContent);
+        if (workspaceRole) {
+          if (workspace.user_job_html) {
+            workspaceRole.innerHTML = workspace.user_job_html;
+          } else {
+            workspaceRole.innerHTML = briefingParts.role
+              ? `<strong>Your role</strong><p>${formatMultiline(briefingParts.role)}</p>`
+              : "<p>No role briefing available.</p>";
+          }
+        }
+        if (workspaceClues) {
+          if (workspace.user_clues_html) {
+            workspaceClues.innerHTML = workspace.user_clues_html;
+          } else {
+            workspaceClues.innerHTML = briefingParts.clues
+              ? `<strong>Your clues</strong><p>${formatMultiline(briefingParts.clues)}</p>`
+              : "<p>No clues listed.</p>";
+          }
+        }
+        renderRoles(workspaceRolesContainer, workspace.roles || []);
+
+        const currentScratch = scratchpadState.get(activeWorkspaceKey) || "";
+        scratchpadInput.value = currentScratch;
+        scratchpadStatus.textContent = "Synced";
+        scratchpadStatus.className = "scratchpad-status";
+
+        if (workspace.team_chat_enabled) {
+          teamTextarea.disabled = false;
+          teamSendButton.disabled = false;
+          teamTextarea.placeholder = "Share an update or request info from your teammates...";
+          teamStatus.textContent = "Ready";
+        } else {
+          teamTextarea.disabled = true;
+          teamSendButton.disabled = true;
+          teamTextarea.placeholder = "Team messaging is not configured for this workspace.";
+          teamStatus.textContent = "Unavailable";
+          teamTypingIndicator.innerHTML = "";
+        }
+        renderButtons();
+      }
+
+      async function sendTypingStatus(isTyping, workspaceKey = activeWorkspaceKey) {
+        if (IS_MOCKUP) {
+          return;
+        }
+        const workspace = workspaces.get(workspaceKey);
+        if (!workspace || !workspace.team_chat_enabled) {
+          return;
+        }
+        try {
+          await fetch(TEAM_TYPING_URL, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRFToken": getCsrfToken(),
+            },
+            body: JSON.stringify({
+              workspace_key: workspaceKey,
+              typing: isTyping,
+            }),
+          });
+        } catch (error) {
+          // Ignore typing failures.
+        }
+      }
+
+      function scheduleTypingPing() {
+        const now = Date.now();
+        if (!typingActive || now - lastTypingPing > 2000) {
+          sendTypingStatus(true);
+          typingActive = true;
+          lastTypingPing = now;
+        }
+        if (typingTimer) {
+          clearTimeout(typingTimer);
+        }
+        typingTimer = setTimeout(() => {
+          sendTypingStatus(false);
+          typingActive = false;
+        }, 3000);
+      }
+
+      async function refreshTeamHistory(workspaceKey) {
+        try {
+          const response = await fetch(
+            `${TEAM_HISTORY_URL}?workspace_key=${encodeURIComponent(workspaceKey)}&_ts=${Date.now()}`,
+            {
+              method: "GET",
+              credentials: "same-origin",
+              cache: "no-store",
+            }
+          );
+          if (!response.ok) {
+            return;
+          }
+          const data = await response.json();
+          const workspace = workspaces.get(workspaceKey);
+          if (!workspace || !Array.isArray(data.messages)) {
+            return;
+          }
+          const previousLatest = latestMessageId(workspace.team_messages || []);
+          workspace.team_messages = data.messages;
+          const nextLatest = latestMessageId(workspace.team_messages || []);
+          const fingerprint = messageFingerprint(workspace.team_messages || []);
+          const previousFingerprint = lastMessageFingerprints.get(workspaceKey) || "";
+          if (workspaceKey === activeWorkspaceKey) {
+            if (fingerprint !== previousFingerprint) {
+              renderTeamMessages(workspace);
+            }
+          } else if (nextLatest !== previousLatest) {
+            renderButtons();
+          }
+        } catch (error) {
+          // Silent fail for polling.
+        }
+      }
+
+      async function refreshTeamTyping(workspaceKey) {
+        try {
+          const response = await fetch(
+            `${TEAM_TYPING_URL}?workspace_key=${encodeURIComponent(workspaceKey)}&_ts=${Date.now()}`,
+            {
+              method: "GET",
+              credentials: "same-origin",
+              cache: "no-store",
+            }
+          );
+          if (!response.ok) {
+            return;
+          }
+          const data = await response.json();
+          const workspace = workspaces.get(workspaceKey);
+          if (!workspace || !Array.isArray(data.typing)) {
+            return;
+          }
+          workspace.typing = data.typing;
+          if (workspaceKey === activeWorkspaceKey) {
+            renderTeamTyping(workspace.typing);
+          }
+        } catch (error) {
+          // Silent fail for polling.
+        }
+      }
+
+      async function refreshSubmission(workspaceKey) {
+        try {
+          const response = await fetch(
+            `${SUBMISSION_URL}?workspace_key=${encodeURIComponent(workspaceKey)}&_ts=${Date.now()}`,
+            {
+              method: "GET",
+              credentials: "same-origin",
+              cache: "no-store",
+            }
+          );
+          if (!response.ok) {
+            return;
+          }
+          const data = await response.json();
+          const workspace = workspaces.get(workspaceKey);
+          if (!workspace || !data.submission) {
+            return;
+          }
+          if (maybeRedirectToPostSurvey(data)) {
+            return;
+          }
+          if (submissionPending.has(workspaceKey)) {
+            return;
+          }
+          workspace.submission_state = data.submission;
+          if (data.self) {
+            workspace.submission = {
+              choice: data.self.choice || "",
+              submitted_at: data.self.submitted_at,
+              team_ready: data.self.team_ready,
+              team_ready_at: data.self.team_ready_at,
+            };
+          }
+          if (workspaceKey === activeWorkspaceKey) {
+            renderSubmission(workspace);
+          }
+        } catch (error) {
+          // Silent fail for polling.
+        }
+      }
+
+      let teamPollingInterval = null;
+      let teamPollingDelayMs = 4000;
+      let teamPollingErrorStreak = 0;
+      let postSurveyRedirectStarted = false;
+
+      function maybeRedirectToPostSurvey(data) {
+        const url = data && data.post_survey_url;
+        if (!url || postSurveyRedirectStarted) {
+          return false;
+        }
+        postSurveyRedirectStarted = true;
+        window.location.href = url;
+        return true;
+      }
+
+      async function waitForBackendReady() {
+        try {
+          const response = await fetch(HEALTH_URL, {
+            method: "GET",
+            credentials: "same-origin",
+          });
+          return response.ok;
+        } catch (error) {
+          return false;
+        }
+      }
+
+      async function startTeamPolling() {
+        if (IS_MOCKUP) {
+          return;
+        }
+        if (teamPollingInterval) {
+          return;
+        }
+
+        while (!(await waitForBackendReady())) {
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+        }
+
+        const pollOnce = async () => {
+          if (!activeWorkspaceKey) {
+            teamPollingInterval = setTimeout(pollOnce, teamPollingDelayMs);
+            return;
+          }
+          try {
+            const workspaceKeys = Array.from(workspaces.keys());
+            await Promise.all([
+              ...workspaceKeys.map((workspaceKey) => refreshTeamHistory(workspaceKey)),
+              refreshTeamTyping(activeWorkspaceKey),
+              refreshSubmission(activeWorkspaceKey),
+            ]);
+            teamPollingErrorStreak = 0;
+            teamPollingDelayMs = 4000;
+          } catch {
+            teamPollingErrorStreak += 1;
+            teamPollingDelayMs = Math.min(12000, 4000 + teamPollingErrorStreak * 2000);
+          } finally {
+            teamPollingInterval = setTimeout(pollOnce, teamPollingDelayMs);
+          }
+        };
+
+        pollOnce();
+      }
+
+      function renderRoles(container, roles) {
+        container.innerHTML = "";
+        const box = document.createElement("div");
+        box.className = "team-members-box";
+
+        const title = document.createElement("h4");
+        title.className = "team-members-title";
+        title.textContent = "Team members";
+        box.appendChild(title);
+
+        const list = document.createElement("div");
+        list.className = "team-members-list";
+
+        roles.forEach((role) => {
+          const row = document.createElement("div");
+          row.className = "team-member-row";
+          const isCurrent = role.name === experimentData.current_user_name;
+          if (isCurrent) {
+            row.classList.add("is-current");
+          }
+
+          const avatar = document.createElement("div");
+          avatar.className = "team-member-avatar";
+          if (role.avatar) {
+            const img = document.createElement("img");
+            img.src = role.avatar;
+            img.alt = role.name || "Avatar";
+            avatar.appendChild(img);
+          } else {
+            avatar.style.background = role.color || "#475467";
+            avatar.textContent = role.icon || role.name.charAt(0);
+          }
+
+          const content = document.createElement("div");
+          content.className = "team-member-content";
+
+          const nameRow = document.createElement("div");
+          nameRow.className = "team-member-name-row";
+
+          const name = document.createElement("p");
+          name.className = "team-member-name";
+          name.textContent = role.name;
+          nameRow.appendChild(name);
+
+          if (isCurrent) {
+            const you = document.createElement("span");
+            you.className = "team-member-you";
+            you.textContent = "This is you!";
+            nameRow.appendChild(you);
+          }
+
+          const roleLabel = document.createElement("p");
+          roleLabel.className = "team-member-role";
+          roleLabel.textContent = role.role;
+
+          content.append(nameRow, roleLabel);
+
+          row.append(avatar, content);
+          list.appendChild(row);
+        });
+
+        box.appendChild(list);
+        container.appendChild(box);
+      }
+
+      function renderTeamMessages(workspace) {
+        const wasAtBottom =
+          teamMessages.scrollHeight - teamMessages.scrollTop - teamMessages.clientHeight < 40;
+        const roleLookup = new Map(
+          (workspace.roles || []).map((role) => [role.name, role])
+        );
+        renderMessageList(teamMessages, workspace.team_messages || [], roleLookup);
+        lastMessageFingerprints.set(
+          workspace.key,
+          messageFingerprint(workspace.team_messages || [])
+        );
+        if (wasAtBottom) {
+          teamMessages.scrollTop = teamMessages.scrollHeight;
+        }
+        if (workspace.key === activeWorkspaceKey) {
+          const latestId = latestMessageId(workspace.team_messages || []);
+          setLastReadId(workspace.key, latestId);
+          renderButtons();
+        }
+      }
+
+      function renderTeamTyping(names) {
+        teamTypingIndicator.innerHTML = "";
+        if (!names || names.length === 0) {
+          return;
+        }
+        let label = "";
+        if (names.length === 1) {
+          label = `${names[0]} is typing`;
+        } else if (names.length === 2) {
+          label = `${names[0]} and ${names[1]} are typing`;
+        } else {
+          label = `${names.length} teammates are typing`;
+        }
+        const text = document.createElement("span");
+        text.textContent = label;
+        const dots = document.createElement("span");
+        dots.className = "typing-dots";
+        dots.innerHTML = "<span></span><span></span><span></span>";
+        teamTypingIndicator.append(text, dots);
+      }
+
+      function formatTime(isoString) {
+        if (!isoString) {
+          return "";
+        }
+        const date = new Date(isoString);
+        if (Number.isNaN(date.getTime())) {
+          return "";
+        }
+        return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      }
+
+      function renderSubmission(workspace) {
+        const submission = workspace.submission || {};
+        const submissionState = workspace.submission_state || {};
+        const pending = submissionPending.get(workspace.key) || null;
+        const choices = workspace.answer_choices || [];
+        const members = submissionState.members || [];
+        const allSubmitted = members.length > 0 && members.every((member) => member.submitted);
+        const effectiveChoice = pending?.choice ?? submission.choice ?? "";
+        const effectiveSubmitted =
+          typeof pending?.submitted === "boolean"
+            ? pending.submitted
+            : Boolean(submission.submitted_at);
+        const isPending = Boolean(pending);
+
+        answerSelect.innerHTML = "";
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "Select answer";
+        answerSelect.appendChild(placeholder);
+        choices.forEach((choice) => {
+          const option = document.createElement("option");
+          option.value = choice;
+          option.textContent = choice;
+          answerSelect.appendChild(option);
+        });
+        answerSelect.value = effectiveChoice;
+
+        answerSelect.disabled = choices.length === 0 || isPending;
+        answerSubmit.disabled = !answerSelect.value || isPending;
+        answerSubmit.checked = effectiveSubmitted;
+
+        if (submission.submitted_at) {
+          answerStatus.textContent = `Submitted ${formatTime(submission.submitted_at)}`;
+        } else if (isPending) {
+          answerStatus.textContent = "Updating...";
+        } else {
+          answerStatus.textContent = "";
+        }
+
+        teamStatusList.innerHTML = "";
+        if (completionOverlay) {
+          completionOverlay.style.display = allSubmitted ? "flex" : "none";
+        }
+        members.forEach((member) => {
+          const row = document.createElement("div");
+          row.className = "team-status-item";
+          const name = document.createElement("strong");
+          name.textContent = member.name || "Participant";
+          const status = document.createElement("span");
+          if (member.submitted) {
+            status.textContent = "Submitted";
+          } else {
+            status.textContent = "Working";
+          }
+          row.append(name, status);
+          teamStatusList.appendChild(row);
+        });
+
+      }
+
+      function hexToRgba(hex, alpha = 0.26) {
+        const normalized = hex.replace("#", "");
+        const bigint = parseInt(normalized, 16);
+        const r = (bigint >> 16) & 255;
+        const g = (bigint >> 8) & 255;
+        const b = bigint & 255;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      function colorizeTeamMessages(roles) {
+        const roleColorMap = new Map();
+        roles.forEach((role) => {
+          roleColorMap.set(role.name, role.color || "#d0d5dd");
+        });
+        const messages = teamMessages.querySelectorAll(".message");
+        messages.forEach((message) => {
+          const author = message.querySelector("strong")?.textContent;
+          if (author && roleColorMap.has(author)) {
+            const color = roleColorMap.get(author);
+            message.style.borderLeftColor = color;
+            message.style.backgroundColor = hexToRgba(color, 0.18);
+          } else if (author === experimentData.current_user_name) {
+            message.style.borderLeftColor = "#4f46e5";
+            message.style.backgroundColor = hexToRgba("#4f46e5", 0.15);
+          } else {
+            message.style.borderLeftColor = "rgba(71, 84, 103, 0.3)";
+            message.style.backgroundColor = "#f4f6fb";
+          }
+        });
+      }
+
+      function scheduleScratchpadSave() {
+        scratchpadStatus.textContent = "Saving...";
+        scratchpadStatus.className = "scratchpad-status status-saving";
+        if (saveTimer) {
+          clearTimeout(saveTimer);
+        }
+        saveTimer = setTimeout(() => {
+          saveScratchpad(activeWorkspaceKey, scratchpadInput.value);
+        }, 1000);
+      }
+
+      async function saveScratchpad(key, content) {
+        if (IS_MOCKUP) {
+          scratchpadState.set(key, content);
+          scratchpadStatus.textContent = "Synced";
+          scratchpadStatus.className = "scratchpad-status";
+          return;
+        }
+        try {
+          const response = await fetch(SCRATCHPAD_URL, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRFToken": getCsrfToken(),
+            },
+            body: JSON.stringify({
+              workspace_key: key,
+              content,
+            }),
+          });
+          if (!response.ok) {
+            throw new Error("Failed to save");
+          }
+          scratchpadState.set(key, content);
+          scratchpadStatus.textContent = "Saved";
+          scratchpadStatus.className = "scratchpad-status";
+        } catch (error) {
+          scratchpadStatus.textContent = "Save failed—retrying soon";
+          scratchpadStatus.className = "scratchpad-status status-error";
+        }
+      }
+
+      async function sendAiMessage(forcedText = null) {
+        if (IS_MOCKUP) {
+          return;
+        }
+        const text = (forcedText ?? aiTextarea.value).trim();
+        if (!text) {
+          return;
+        }
+        const workspace = workspaces.get(activeWorkspaceKey);
+        if (!workspace) {
+          return;
+        }
+        aiTextarea.value = "";
+        lastAiPrompt = text;
+        if (aiRetryButton) {
+          aiRetryButton.style.display = "none";
+        }
+        workspace.ai_error_message = null;
+        const pendingEntry = {
+          role: "user",
+          content: text,
+          timestamp: new Date().toISOString(),
+        };
+        workspace.ai_history = workspace.ai_history || [];
+        workspace.ai_history.push(pendingEntry);
+        workspace.ai_typing = true;
+        renderAIHistory(workspace.ai_history, workspace);
+        aiSendButton.disabled = true;
+        let waitingSeconds = 0;
+        aiStatus.textContent = "Waiting for AI response... (0.0s)";
+        const waitingTimer = window.setInterval(() => {
+          waitingSeconds += 0.1;
+          aiStatus.textContent = `Waiting for AI response... (${waitingSeconds.toFixed(1)}s)`;
+        }, 100);
+        try {
+          const response = await fetch(AI_URL, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRFToken": getCsrfToken(),
+            },
+            body: JSON.stringify({
+              workspace_key: activeWorkspaceKey,
+              message: text,
+            }),
+          });
+          if (!response.ok) {
+            throw new Error("Failed to contact AI");
+          }
+          const data = await response.json();
+          workspace.ai_history = data.history || [];
+          workspace.ai_typing = false;
+          if (data.timeout_error) {
+            workspace.ai_error_message = data.error_message || "Error sending message.";
+            aiStatus.textContent = "Ready";
+          } else {
+            workspace.ai_error_message = null;
+            aiStatus.textContent = "Ready";
+            if (aiRetryButton) {
+              aiRetryButton.style.display = "none";
+            }
+          }
+          renderAIHistory(workspace.ai_history, workspace);
+        } catch (error) {
+          workspace.ai_typing = false;
+          workspace.ai_error_message = "Error sending message.";
+          renderAIHistory(workspace.ai_history || [], workspace);
+          aiStatus.textContent = "Ready";
+        } finally {
+          window.clearInterval(waitingTimer);
+          aiSendButton.disabled = false;
+        }
+      }
+
+      function triggerAiSendFromButton() {
+        sendAiMessage();
+      }
+      window.__sendAiFromButton = triggerAiSendFromButton;
+
+      async function sendTeamMessage() {
+        if (IS_MOCKUP) {
+          return;
+        }
+        const workspace = workspaces.get(activeWorkspaceKey);
+        if (!workspace || !workspace.team_chat_enabled) {
+          return;
+        }
+        const workspaceKeyAtSend = activeWorkspaceKey;
+        const text = teamTextarea.value.trim();
+        if (!text) {
+          return;
+        }
+        const replyTargetSnapshot = replyTarget ? { ...replyTarget } : null;
+        const previousLatestId = latestMessageId(workspace.team_messages || []);
+        const roleForUser = (workspace.roles || []).find(
+          (role) => role.name === experimentData.current_user_name
+        );
+        const tempMessage = {
+          id: -Date.now(),
+          author: experimentData.current_user_name,
+          time: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }),
+          body: text,
+          color: roleForUser?.color,
+          reply_to: replyTarget
+            ? {
+                author: replyTarget.author,
+                body: replyTarget.body,
+                time: replyTarget.time,
+              }
+            : null,
+        };
+        workspace.team_messages = workspace.team_messages || [];
+        workspace.team_messages.push(tempMessage);
+        renderTeamMessages(workspace);
+        teamMessages.scrollTop = teamMessages.scrollHeight;
+        teamTextarea.value = "";
+        clearReplyTarget();
+        teamSendButton.disabled = true;
+        teamStatus.textContent = "Sending...";
+        try {
+          const response = await fetch(TEAM_URL, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRFToken": getCsrfToken(),
+            },
+            body: JSON.stringify({
+              workspace_key: workspaceKeyAtSend,
+              message: text,
+              reply_to: replyTargetSnapshot ? replyTargetSnapshot.id : null,
+            }),
+          });
+          let data = {};
+          if (!response.ok) {
+            try {
+              data = await response.json();
+            } catch (parseError) {
+              data = {};
+            }
+            const detail = data?.msg || data?.message || `HTTP ${response.status}`;
+            throw new Error(detail);
+          }
+          data = await response.json();
+          if (data.message) {
+            const idx = (workspace.team_messages || []).findIndex(
+              (msg) => msg.id === tempMessage.id
+            );
+            if (idx >= 0) {
+              workspace.team_messages[idx] = data.message;
+            } else {
+              workspace.team_messages = workspace.team_messages || [];
+              workspace.team_messages.push(data.message);
+            }
+            renderTeamMessages(workspace);
+            teamMessages.scrollTop = teamMessages.scrollHeight;
+          }
+          teamStatus.textContent = "Ready";
+        } catch (error) {
+          await refreshTeamHistory(workspaceKeyAtSend);
+          const updatedWorkspace = workspaces.get(workspaceKeyAtSend);
+          const appearsDelivered = Boolean(
+            updatedWorkspace &&
+              (updatedWorkspace.team_messages || []).some(
+                (msg) =>
+                  (msg.id || 0) > previousLatestId &&
+                  msg.author === experimentData.current_user_name &&
+                  msg.body === text
+              )
+          );
+          if (appearsDelivered) {
+            teamStatus.textContent = "Ready";
+          } else {
+            teamStatus.textContent = `Error sending message: ${error.message || "Unknown error"}`;
+            workspace.team_messages = (workspace.team_messages || []).filter(
+              (msg) => msg.id !== tempMessage.id
+            );
+            renderTeamMessages(workspace);
+            teamTextarea.value = text;
+            if (replyTargetSnapshot) {
+              setReplyTarget(replyTargetSnapshot);
+            }
+          }
+        } finally {
+          teamSendButton.disabled = false;
+          if (typingTimer) {
+            clearTimeout(typingTimer);
+            typingTimer = null;
+          }
+          typingActive = false;
+          sendTypingStatus(false);
+        }
+      }
+
+      async function logWorkspaceSwitch(fromWorkspaceKey, toWorkspaceKey) {
+        if (IS_MOCKUP) {
+          return;
+        }
+        if (!fromWorkspaceKey || !toWorkspaceKey || fromWorkspaceKey === toWorkspaceKey) {
+          return;
+        }
+        try {
+          await fetch(WORKSPACE_SWITCH_URL, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRFToken": getCsrfToken(),
+            },
+            body: JSON.stringify({
+              from_workspace_key: fromWorkspaceKey,
+              to_workspace_key: toWorkspaceKey,
+              client_timestamp: new Date().toISOString(),
+            }),
+          });
+        } catch (error) {
+          // Non-blocking analytics event.
+        }
+      }
+
+      async function sendReaction(messageId, emoji) {
+        if (IS_MOCKUP) {
+          return;
+        }
+        const workspace = workspaces.get(activeWorkspaceKey);
+        if (!workspace || !workspace.team_chat_enabled) {
+          return;
+        }
+        try {
+          const response = await fetch(TEAM_REACTION_URL, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRFToken": getCsrfToken(),
+            },
+            body: JSON.stringify({
+              workspace_key: activeWorkspaceKey,
+              message_id: messageId,
+              emoji,
+            }),
+          });
+          if (!response.ok) {
+            return;
+          }
+          const data = await response.json();
+          const messages = workspace.team_messages || [];
+          const idx = messages.findIndex((msg) => msg.id === messageId);
+          if (idx >= 0) {
+            messages[idx].reactions = data.reactions || [];
+            renderTeamMessages(workspace);
+          }
+        } catch (error) {
+          // Ignore reaction failures.
+        }
+      }
+
+      async function updateSubmission(action, payload = {}) {
+        if (IS_MOCKUP) {
+          return;
+        }
+        const workspaceKey = activeWorkspaceKey;
+        const workspace = workspaces.get(workspaceKey);
+        if (!workspace) {
+          return;
+        }
+        const pendingState = {};
+        if (action === "set_choice") {
+          pendingState.choice = payload.choice || "";
+          pendingState.submitted = false;
+        } else if (action === "submit_individual") {
+          pendingState.choice = answerSelect.value || workspace.submission?.choice || "";
+          pendingState.submitted = true;
+        } else if (action === "unsubmit_individual") {
+          pendingState.choice = answerSelect.value || workspace.submission?.choice || "";
+          pendingState.submitted = false;
+        }
+        submissionPending.set(workspaceKey, pendingState);
+        renderSubmission(workspace);
+        try {
+          const response = await fetch(SUBMISSION_URL, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRFToken": getCsrfToken(),
+            },
+            body: JSON.stringify({
+              workspace_key: workspaceKey,
+              action,
+              ...payload,
+            }),
+          });
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data.msg || "Submission failed");
+          }
+          if (maybeRedirectToPostSurvey(data)) {
+            submissionPending.delete(workspaceKey);
+            return;
+          }
+          if (data.submission) {
+            workspace.submission_state = data.submission;
+          }
+          if (data.self) {
+            workspace.submission = {
+              choice: data.self.choice || "",
+              submitted_at: data.self.submitted_at,
+            };
+          }
+          submissionPending.delete(workspaceKey);
+          renderSubmission(workspace);
+        } catch (error) {
+          submissionPending.delete(workspaceKey);
+          renderSubmission(workspace);
+          const message =
+            error && error.message ? error.message : "Update failed. Try again.";
+          answerStatus.textContent = message;
+        }
+      }
+
+      function attemptExit() {
+        if (IS_MOCKUP) {
+          return;
+        }
+        const code = window.prompt("Enter admin passcode to return to the station:");
+        if (!code) {
+          return;
+        }
+        fetch(EXIT_URL, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCsrfToken(),
+          },
+          body: JSON.stringify({ code }),
+        })
+          .then((response) => {
+            if (!response.ok) {
+              throw new Error("Invalid passcode.");
+            }
+            return response.json();
+          })
+          .then((data) => {
+            window.location.href = data.redirect || STATION_URL;
+          })
+          .catch(() => {
+            alert("Incorrect passcode. Please try again.");
+          });
+      }
+
+      scratchpadInput.addEventListener("input", () => {
+        scratchpadState.set(activeWorkspaceKey, scratchpadInput.value);
+        scheduleScratchpadSave();
+      });
+
+      aiSendButton.addEventListener("click", triggerAiSendFromButton);
+      if (aiRetryButton) {
+        aiRetryButton.addEventListener("click", () => {
+          if (!lastAiPrompt) {
+            return;
+          }
+          sendAiMessage(lastAiPrompt);
+        });
+      }
+      aiTextarea.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.shiftKey) {
+          event.preventDefault();
+          sendAiMessage();
+        }
+      });
+      teamSendButton.addEventListener("click", sendTeamMessage);
+      teamTextarea.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.shiftKey) {
+          event.preventDefault();
+          sendTeamMessage();
+        }
+      });
+      if (instructionsOpen) {
+        instructionsOpen.addEventListener("click", () => {
+          openTour();
+        });
+      }
+      if (tourBack) {
+        tourBack.addEventListener("click", () => {
+          renderTourStep(tourStepIndex - 1);
+        });
+      }
+      if (tourNext) {
+        tourNext.addEventListener("click", () => {
+          if (tourStepIndex >= tourSteps.length - 1) {
+            closeTour(true);
+            return;
+          }
+          renderTourStep(tourStepIndex + 1);
+        });
+      }
+      if (tourSkip) {
+        tourSkip.addEventListener("click", () => closeTour(true));
+      }
+      // Keep walkthrough modal strict: outside clicks do nothing.
+      if (tourOverlay) {
+        tourOverlay.addEventListener("click", (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+        });
+      }
+      window.addEventListener("resize", () => {
+        if (tourPopover && tourPopover.classList.contains("is-open")) {
+          const step = tourSteps[tourStepIndex];
+          positionTourPopover(step && step.centered ? null : tourHighlightedNode);
+        }
+      });
+      if (!IS_MOCKUP && !sessionStorage.getItem(instructionsSessionKey)) {
+        openTour();
+      }
+      answerSelect.addEventListener("change", () => {
+        updateSubmission("set_choice", { choice: answerSelect.value });
+        if (answerSubmit.checked) {
+          answerSubmit.checked = false;
+        }
+      });
+      answerSubmit.addEventListener("change", () => {
+        if (answerSubmit.checked) {
+          updateSubmission("submit_individual");
+        } else {
+          updateSubmission("unsubmit_individual");
+        }
+      });
+      teamTextarea.addEventListener("input", () => {
+        if (!teamTextarea.disabled) {
+          scheduleTypingPing();
+        }
+      });
+      teamTextarea.addEventListener("blur", () => {
+        if (typingActive) {
+          sendTypingStatus(false);
+          typingActive = false;
+        }
+        if (typingTimer) {
+          clearTimeout(typingTimer);
+          typingTimer = null;
+        }
+      });
+
+      if (teamReplyCancel) {
+        teamReplyCancel.addEventListener("click", () => {
+          clearReplyTarget();
+        });
+      }
+
+      if (briefingPopoutToggle) {
+        briefingPopoutToggle.addEventListener("click", () => {
+          const open = !briefingPanel?.classList.contains("is-popout");
+          setBriefingPopout(open);
+        });
+      }
+      if (briefingPopoutBackdrop) {
+        briefingPopoutBackdrop.addEventListener("click", () => {
+          setBriefingPopout(false);
+        });
+      }
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && briefingPanel?.classList.contains("is-popout")) {
+          setBriefingPopout(false);
+        }
+      });
+      document.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!(target instanceof HTMLElement)) {
+          return;
+        }
+        if (target.id === "ai-send") {
+          triggerAiSendFromButton();
+        }
+      });
+
+      teamMessages.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!(target instanceof HTMLElement)) {
+          return;
+        }
+        const replyTargetId = target.dataset.replyTarget;
+        if (replyTargetId) {
+          const targetBlock = teamMessages.querySelector(
+            `.message-block[data-message-id="${replyTargetId}"]`
+          );
+          if (targetBlock) {
+            targetBlock.scrollIntoView({ behavior: "smooth", block: "center" });
+            targetBlock.classList.add("message-highlight");
+            window.setTimeout(() => {
+              targetBlock.classList.remove("message-highlight");
+            }, 1200);
+          }
+          return;
+        }
+        const action = target.dataset.action;
+        const messageId = Number(target.dataset.messageId);
+        if (!action || !messageId) {
+          return;
+        }
+        const workspace = workspaces.get(activeWorkspaceKey);
+        if (!workspace) {
+          return;
+        }
+        const message = (workspace.team_messages || []).find((msg) => msg.id === messageId);
+        if (!message) {
+          return;
+        }
+        if (action === "reply") {
+          setReplyTarget(message);
+        }
+        if (action === "react") {
+          const emoji = target.dataset.emoji;
+          if (emoji) {
+            sendReaction(messageId, emoji);
+          }
+        }
+      });
+
+      if (IS_MOCKUP && mockupVariantControls) {
+        mockupVariantControls.classList.add("is-visible");
+        if (mockupVariantPrev) {
+          mockupVariantPrev.addEventListener("click", () => {
+            mockupVariantIndex =
+              (mockupVariantIndex - 1 + MOCKUP_VARIANTS.length) % MOCKUP_VARIANTS.length;
+            renderWorkspace();
+          });
+        }
+        if (mockupVariantNext) {
+          mockupVariantNext.addEventListener("click", () => {
+            mockupVariantIndex = (mockupVariantIndex + 1) % MOCKUP_VARIANTS.length;
+            renderWorkspace();
+          });
+        }
+      }
+
+      initializeBriefingSplit();
+      renderWorkspace();
+      if (!IS_MOCKUP) {
+        startTeamPolling();
+      }
+    </script>
+  </body>
+</html>
